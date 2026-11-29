@@ -1,0 +1,6 @@
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\netstandard2.1\Identity.csproj.AssemblyReference.cache
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\netstandard2.1\Identity.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\netstandard2.1\Identity.AssemblyInfoInputs.cache
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\netstandard2.1\Identity.AssemblyInfo.cs
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\netstandard2.1\Identity.csproj.CoreCompileInputs.cache
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\netstandard2.1\Identity.sourcelink.json
