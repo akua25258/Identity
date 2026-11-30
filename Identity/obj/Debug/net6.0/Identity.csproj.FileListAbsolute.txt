@@ -5,6 +5,8 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\0Harmony.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Assembly-CSharp.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Core.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.IL2CPP.dll
+C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Hazel.dll
+C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppInterop.Common.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppInterop.Runtime.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2Cppmscorlib.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Unity.TextMeshPro.dll
@@ -23,9 +25,9 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\MonoMod.RuntimeD
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.InputLegacyModule.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\LibCpp2IL.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.Common.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppInterop.Common.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppInterop.HarmonySupport.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\AsmResolver.dll
+C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Iced.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.TextRenderingModule.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Core.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.IMGUIModule.dll
@@ -37,7 +39,6 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Assembly-CSharp-
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.AudioModule.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Unity.LevelPlay.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.ParticleSystemModule.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Hazel.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.SpriteMaskModule.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.UnityWebRequestModule.dll
@@ -52,18 +53,17 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.Purc
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.AndroidJNIModule.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Net.Http.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.TextCoreFontEngineModule.dll
+C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Xml.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\AsmResolver.PE.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\AsmResolver.PE.File.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Gee.External.Capstone.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Disarm.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Iced.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\StableNameDotNet.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\WasmDisassembler.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\AssetRipper.CIL.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\MonoMod.Backports.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.TextCoreTextEngineModule.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.JSONSerializeModule.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Xml.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Memory.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Threading.Tasks.Extensions.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Text.Json.dll

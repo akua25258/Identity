@@ -27,6 +27,9 @@
         <Reference Include="Il2CppInterop.Runtime">
             <HintPath>$(GameDir)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
         </Reference>
+        <Reference Include="Il2CppInterop.Common">
+            <HintPath>$(GameDir)\BepInEx\core\Il2CppInterop.Common.dll</HintPath>
+        </Reference>
 
         <!-- Unity / ゲーム本体 -->
         <Reference Include="UnityEngine.CoreModule">
@@ -44,6 +47,10 @@
         <!-- TextMeshPro 関連 -->
         <Reference Include="Unity.TextMeshPro">
             <HintPath>$(GameDir)\BepInEx\interop\Unity.TextMeshPro.dll</HintPath>
+        </Reference>
+        <!-- ネットワーク関連 -->
+        <Reference Include="Hazel">
+            <HintPath>$(GameDir)\BepInEx\interop\Hazel.dll</HintPath>
         </Reference>
     </ItemGroup>
 
