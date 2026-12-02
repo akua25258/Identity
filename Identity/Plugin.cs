@@ -4,6 +4,7 @@ using System.Text;
 using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Identity;
@@ -15,27 +16,23 @@ using TMPro;
 
 public static class IdentitySystem
 {
-    public static void ChangeName()
-    {
-        string name;
-        name = "[MOD部屋主]\n" + Data.OriginalName + "\n";
-        PlayerControl.LocalPlayer.RpcSetName(name);
-    }
-
     public static string GetWinner()
     {
-        GameOverReason reason = Data.Result.GameOverReason;
+        EndGameResult? r = Data.Result;
+        if (r == null) return "不明(データがありません)";
+        
+        GameOverReason reason = r.GameOverReason;
         switch (reason)
         {
             case GameOverReason.CrewmatesByVote:
             case GameOverReason.CrewmatesByTask:
-            case GameOverReason.CrewmateDisconnect:
+            case GameOverReason.ImpostorDisconnect:
             case GameOverReason.HideAndSeek_CrewmatesByTimer:
                 return "クルーメイト";
             case GameOverReason.ImpostorsByVote:
             case GameOverReason.ImpostorsByKill:
             case GameOverReason.ImpostorsBySabotage:
-            case GameOverReason.ImpostorDisconnect:
+            case GameOverReason.CrewmateDisconnect:
             case GameOverReason.HideAndSeek_ImpostorsByKills:
                 return "インポスター";
             default:
@@ -45,7 +42,10 @@ public static class IdentitySystem
 
     public static string GetReason()
     {
-        GameOverReason reason = Data.Result.GameOverReason;
+        EndGameResult? r = Data.Result;
+        if (r == null) return "不明(データがありません)";
+        
+        GameOverReason reason = r.GameOverReason;
         switch (reason)
         {
             case GameOverReason.CrewmatesByVote:
@@ -73,36 +73,103 @@ public static class IdentitySystem
 
     public static void SetResult()
     {
-        var sb = new StringBuilder();
+        StringBuilder sb = new();
         sb.Clear();
         
         string winner = GetWinner();
         string reason = GetReason();
         
-        sb.Append($"{reason}によって{winner}の勝利\n");
+        if (Data.IsForceEnded) sb.Append("ホストによって強制終了（廃村）しました。");
+        else sb.Append($"{reason}によって{winner}の勝利");
+        sb.Append("\n");
+        
         if (GameOptionsManager.Instance.CurrentGameOptions.GameMode == GameModes.HideNSeek)
         {
             string imposter = "";
-            HashSet<string> surviver = new();
+            HashSet<string> survivor = new();
             foreach (DataSystem d in Pd.GetAllData())
             {
-                if (d.Role.Equals("インポスター")) imposter = d.Pc.Data.PlayerName;
-                else if (!d.Pc.Data.Disconnected && !d.Pc.Data.IsDead) surviver.Add(d.Pc.Data.PlayerName);
+                if (d.Role == null) continue;
+                if (d.Role.Equals("インポスター")) imposter = d.Name;
+                else if (!d.Pc.Data.Disconnected && !d.Pc.Data.IsDead) survivor.Add(d.Name);
             }
 
             sb.Append($"鬼: {imposter}");
-            sb.Append("\n\n=== 生存者 ===");
-            if (surviver.Any()) foreach (string name in surviver) sb.Append($"\n・{name}");
-            else sb.Append("\n生存者なし！");
-        } else foreach (DataSystem d in Pd.GetAllData()) if (!d.Role.Equals("クルー")) sb.Append($"\n{d.Pc.Data.GetPlayerColorString()}({d.Role})");
+            sb.Append("\n\n【生存者】");
+            if (survivor.Any()) foreach (string name in survivor) sb.Append($"\n・{name}");
+            else sb.Append("\n全滅！生存者なし！");
+        } else foreach (DataSystem d in Pd.GetAllData()) if (d.Role != null) if (!d.Role.Equals("クルー")) sb.Append($"\n{d.Pc.Data.GetPlayerColorString()}（{d.Role}）");
         
         Data.ResultText = sb.ToString();
     }
 
     public static void SendResult(PlayerControl p)
     {
-        if (Data.ResultText != null) GlobalChatCommandPatch.SendChat(p, "リザルト", Data.ResultText);
-        else GlobalChatCommandPatch.SendChat(p, "リザルト", "リザルトが保存されてません。");
+        if (Data.ResultText != null) GlobalChatCommandPatch.SendChat(p, null, Data.ResultText);
+        else GlobalChatCommandPatch.SendChat(p, null, "リザルトが保存されてません。");
+    }
+
+    public static void ForceFinish()
+    {
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+        if (GameManager.Instance == null) return;
+        if (ShipStatus.Instance == null || !Data.InGame)
+        {
+            GlobalChatCommandPatch.SendChat(PlayerControl.LocalPlayer, null, "ゲーム中でのみ実行できます。");
+            return;
+        }
+        
+        Data.IsForceEnded = true;
+        GameManager.Instance.RpcEndGame(GameOverReason.ImpostorDisconnect, false);
+    }
+
+    public static void SendWelcome(PlayerControl p)
+    {
+        Pd.AddData(p);
+        byte id = p.PlayerId;
+
+        if (Data.AllPlayers.Contains(id))
+        {
+            if (p.AmOwner) GameStartManagerUpdatePatch.StartDelayTimer();
+            Data.AllPlayers.Remove(id);
+            return;
+        }
+        
+        if (!p.AmOwner)
+        {
+            GlobalChatCommandPatch.SendChat(p, null, "この部屋は非公式MOD部屋です。\n望まない方は別の部屋への移動をお願いします。\n\n/help でコマンドリストを表示\n\nこのMODは動作が不安定です。\n急にホストが落ちる場合があります。");
+            return;
+        }
+
+        if (Data.Enable) return;
+        Data.OriginalName = p.Data.PlayerName;
+        
+        string roomCode = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
+        if (roomCode == null) return;
+
+        var hud = DestroyableSingleton<HudManager>.Instance;
+        if (hud != null && hud.Chat != null)
+        {
+            Data.Enable = true;
+            ChatManagerHelper.EnableChat();
+            p.Data.PlayerName =
+                $"<size=5><color=#F00>Identity Mod</color></size><br><color=#F55>v{Data.Version}</color><size=5><br></size><color=#0FF>このMODはakua25258が作成しました。</color></size><br><color=#FF0>詳細は /help コマンドを実行してください。</color><br><br><size=2.5><color=#0F0>ルームコード:</size><br><size=5>{roomCode}</color></size>";
+            hud.Chat.AddChat(p, "");
+            p.Data.PlayerName = Data.OriginalName;
+        }
+    }
+}
+
+public static class ChatManagerHelper
+{
+    public static void EnableChat()
+    {
+        var hud = DestroyableSingleton<HudManager>.Instance;
+        if (hud != null && hud.Chat != null)
+        {
+            hud.Chat.gameObject.SetActive(true);
+            hud.Chat.SetVisible(true);
+        }
     }
 }
 
@@ -123,6 +190,20 @@ public class Identity : BasePlugin
         _harmony.PatchAll();
 
         SceneManager.add_sceneLoaded((UnityEngine.Events.UnityAction<Scene, LoadSceneMode>)OnSceneLoaded);
+    }
+    
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.ExitGame))]
+    public static class ExitGameResetPatch
+    {
+        public static void Postfix()
+        {
+            Data.InGame = false;
+            Data.Enable = false;
+            Data.AllPlayers.Clear();
+            Pd.GetAllData().Clear();
+            Data.Result = null;
+            Data.ResultText = null;
+        }
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -148,90 +229,82 @@ public static class PlayerSetNameChatPatch
 {
     public static void Postfix(PlayerControl __instance)
     {
-        BepInEx.Logging.Logger.CreateLogSource("Identity").LogDebug("参加1");
         if (__instance == null || AmongUsClient.Instance == null) return;
-        BepInEx.Logging.Logger.CreateLogSource("Identity").LogDebug("参加2");
         if (DestroyableSingleton<LobbyBehaviour>.Instance == null) return;
-        BepInEx.Logging.Logger.CreateLogSource("Identity").LogDebug("参加3");
-        byte id = __instance.PlayerId;
-        if (Pd.GetData(id) != null && !Data.AllPlayers.Contains(id)) return;
-        BepInEx.Logging.Logger.CreateLogSource("Identity").LogDebug("参加4");
-        
-        Pd.AddData(__instance);
-        __instance.RpcSendChat($"【入室】{__instance.Data.PlayerName} ({__instance.Data.PlayerLevel}レベル)");
-
-        if (Data.AllPlayers.Contains(id))
-        {
-            IdentitySystem.SendResult(__instance);
-            Data.AllPlayers.Remove(id);
-            return;
-        }
-        
-        if (!__instance.AmOwner)
-        {
-            GlobalChatCommandPatch.SendChat(__instance, "Identity Mod", "この部屋はMOD部屋(いわゆる改造)です。\n改造を望まない方はお手数ですが別の部屋に移動してください。\n\n/help を実行するとコマンドリストが表示されます。");
-            return;
-        }
-
-        if (Data.Enable) return;
-        Data.OriginalName = __instance.Data.PlayerName;
-        
-        string roomCode = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
-        if (roomCode == null) return;
-
-        var hud = DestroyableSingleton<HudManager>.Instance;
-        if (hud != null && hud.Chat != null)
-        {
-            hud.Chat.gameObject.SetActive(true);
-            __instance.Data.PlayerName =
-                $"<size=5><color=#F00>Identity Mod</color></size><br><color=#F55>v{Data.Version}</color><size=5><br></size><color=#0FF>このMODはakua25258が作成しました。</color></size><br><color=#FF0>詳細は /help コマンドを実行してください。</color><br><br><size=2.5><color=#0F0>ルームコード:</size><br><size=5>{roomCode}</color></size>";
-            hud.Chat.AddChat(__instance, "");
-            __instance.Data.PlayerName = "";
-            Data.Enable = true;
-        }
-    }
-}
-
-[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.ExitGame))]
-public static class ExitGameResetPatch
-{
-    public static void Postfix()
-    {
-        Data.Enable = false;
+        if (Pd.GetData(__instance.PlayerId) == null && Data.AllPlayers.Contains(__instance.PlayerId)) return;
+        IdentitySystem.SendWelcome(__instance);
     }
 }
 
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
 public static class GlobalChatCommandPatch
 {
+    private static string c;
     public static void Postfix(ChatController __instance, PlayerControl sourcePlayer, string chatText)
     {
         if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
         if (sourcePlayer == null || string.IsNullOrWhiteSpace(chatText)) return;
+        c = chatText;
 
-        if (chatText.Trim().Equals("/", System.StringComparison.OrdinalIgnoreCase) || chatText.Trim().Equals("/help", System.StringComparison.OrdinalIgnoreCase)) {
+        if (Equal("/") || Equal("/help")) {
             string result = "/" + string.Join("\n/", Data.Commands.Select(row => string.Join(" : ", row)));
             SendChat(sourcePlayer, "コマンド一覧", result);
-        } else if (chatText.Trim().Equals("/result", System.StringComparison.OrdinalIgnoreCase)) {
+        }
+        else if (Equal("/end") || Equal("/finish")) {
+            if (IsHost(sourcePlayer, false)) return;
+            IdentitySystem.ForceFinish();
+        } else if (Equal("/g") || Equal("/gamemode")) {
+            SendChat(sourcePlayer, $"ゲームモード: {Data.Gamemode[Data.Mode][0]}", Data.Gamemode[Data.Mode][1]);
+        } else if (Equal("/gl")) {
+            string result = "";
+            for (byte i = 0; i < Data.Gamemode.Length; i++) result += $"/g {i} : {Data.Gamemode[i][0]}\n";
+            result += "\n/gs (ID) で変更（ホスト限定）";
+            SendChat(sourcePlayer, "ゲームモード一覧", result);
+        } else if (Equal("/r") || Equal("/result")) {
             IdentitySystem.SendResult(sourcePlayer);
-        } else if (chatText.Trim().Equals("/i", System.StringComparison.OrdinalIgnoreCase)) {
-            string result = "/i " + string.Join("\n/i ", Data.IdentityList.Select(row => string.Join(" : ", row)));
-            SendChat(sourcePlayer, "人格一覧", result);
         } else {
-            string? id = null;
-            for (int i = 0; i < Data.IdentityList.Length; i++)
+            for (byte i = 0; i < Data.Gamemode.Length; i++)
             {
-                if (chatText.Trim().Equals($"/i {Data.IdentityList[i][0]}", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    id = Data.IdentityList[i][0];
-                    break;
-                }
+                if (Equal($"/g {Data.Gamemode[i]}") ||
+                    Equal($"/gamemode {Data.Gamemode[i]}") ||
+                    Equal($"/g {i}") ||
+                    Equal($"/gamemode {i}"))
+                    SendChat(sourcePlayer, $"ゲームモード: {Data.Gamemode[i][0]}", Data.Gamemode[i][1]);
+                if (Equal($"/gs {i}") ||
+                    Equal($"/gs {Data.Gamemode[i]}"))
+                    PlayerControl.LocalPlayer.RpcSendChat($"{Data.Gamemode[i][0]}");
             }
-            if (id != null) SendChat(sourcePlayer, "人格変更に成功", $"人格「{id}」に変更しました。");
         }
     }
 
-    public static void SendChat(PlayerControl targetPlayer, string senderName, string message)
+    public static bool Equal(string t)
+    {
+        if (c.Trim().Equals(t, System.StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    public static bool IsHost(PlayerControl p, bool? t)
+    {
+        if (!p.AmOwner)
+        {
+            SendChat(p, null, "ホスト限定のコマンドです。");
+            return false;
+        }
+
+        if (t != null)
+        {
+            if (t.Value && ShipStatus.Instance == null) {
+                SendChat(p, null, "ゲーム内でのみ実行できます。");
+                return false;
+            } if (!t.Value && DestroyableSingleton<LobbyBehaviour>.Instance == null) {
+                SendChat(p, null, "ロビー内でのみ実行できます。");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static void SendChat(PlayerControl targetPlayer, string? senderName, string message)
     {
         var hostPlayer = PlayerControl.LocalPlayer;
         if (hostPlayer == null || hostPlayer.Data == null || targetPlayer == null) return;
@@ -239,26 +312,65 @@ public static class GlobalChatCommandPatch
         if (targetPlayer.AmOwner)
         {
             string orig = hostPlayer.Data.PlayerName;
-            hostPlayer.Data.PlayerName = $"<size=2.5><color=#0FF>{senderName}</color></size>";
-            DestroyableSingleton<HudManager>.Instance?.Chat?.AddChat(hostPlayer, $"<br>{message}");
+            string t;
+            if (!senderName.IsNullOrWhiteSpace()) {
+                hostPlayer.Data.PlayerName = $"<size=2.5><color=#0FF>{senderName}</color></size>";
+                t = "<br>";
+            } else t = "";
+            DestroyableSingleton<HudManager>.Instance?.Chat?.AddChat(hostPlayer, $"{t}{message}");
             hostPlayer.Data.PlayerName = orig;
             return;
         }
-        
-        string text = $"【== {senderName} ==】\n{message}";
+
+        string text;
+        if (senderName.IsNullOrWhiteSpace()) text = message;
+        else text = $"【== {senderName} ==】\n{message}";
         
         if (text.Length > 100) text = text.Substring(0, 97) + "...";
         
         int targetClientId = targetPlayer.OwnerId;
 
-        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(
-            hostPlayer.NetId,
-            (byte)RpcCalls.SendChat,
-            SendOption.Reliable,
-            targetClientId
-        );
+        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(hostPlayer.NetId, (byte)RpcCalls.SendChat, SendOption.Reliable, targetClientId);
         writer.Write(text);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
+    }
+}
+
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
+public static class MurderPlayerPatch
+{
+    public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
+    {
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+        if (__instance == null || target == null) return;
+
+        DataSystem? v = Pd.GetData(target.PlayerId);
+        if (v != null) v.Status = 2;
+    }
+}
+
+[HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+public static class OnMeeting
+{
+    public static void Postfix(MeetingHud __instance)
+    {
+        Data.Day++;
+        BepInEx.Logging.Logger.CreateLogSource($"会議フェーズ Day{Data.Day}");
+        foreach (PlayerControl p in PlayerControl.AllPlayerControls)
+        {
+            DataSystem? d = Pd.GetData(p.PlayerId);
+            if (d == null) continue;
+        }
+    }
+}
+
+[HarmonyPatch(typeof(TrackerRole), nameof(TrackerRole.SetPlayerTarget))]
+public static class TrackerSetTargetPatch
+{
+    public static void Postfix(TrackerRole __instance, [HarmonyArgument(0)] PlayerControl target)
+    {
+        if (__instance == null || __instance.Player == null) return;
+        if (target == null) return;
     }
 }
 
@@ -267,9 +379,12 @@ public static class IntroCutsceneEndPatch
 {
     public static void Postfix()
     {
+        Data.Day = 0;
+        Data.IsForceEnded = false;
         Data.AllPlayers.Clear();
         foreach (PlayerControl p in PlayerControl.AllPlayerControls) Data.AllPlayers.Add(p.PlayerId);
         Role.UpdateRole();
+        Data.InGame = true;
     }
 }
 
@@ -287,12 +402,37 @@ public static class OnGameEndPatch
 [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
 public static class GameStartManagerUpdatePatch
 {
+    private static float _delayTimer;
+    private static bool _isWaiting;
+
     public static void Postfix(GameStartManager __instance)
     {
         if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || __instance.StartButton == null) return;
         __instance.StartButton.gameObject.SetActive(true);
         __instance.StartButton.enabled = true;
         __instance.StartButton.SetButtonEnableState(true);
+        
+        if (!_isWaiting) return;
+
+        if (_delayTimer > 1f) _delayTimer -= Time.deltaTime;
+        else
+        {
+            _isWaiting = false;
+
+            var hostPlayer = PlayerControl.LocalPlayer;
+            string? result = Data.ResultText;
+            if (hostPlayer != null && !string.IsNullOrEmpty(result))
+            {
+                if (result.Length > 100) result = result.Substring(0, 97) + "...";
+                hostPlayer.RpcSendChat(result);
+            }
+        }
+    }
+
+    public static void StartDelayTimer()
+    {
+        _delayTimer = 5.0f;
+        _isWaiting = true;
     }
 }
     
@@ -307,5 +447,39 @@ public static class GameStartManagerBeginGamePatch
             return false;
         }
         return true;
+    }
+}
+
+[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerLeft))]
+public static class OnPlayerLeftPatch
+{
+    public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData? data, [HarmonyArgument(1)] DisconnectReasons reason)
+    {
+        if (data == null || data.Character == null) return;
+
+        PlayerControl leftPlayer = data.Character;
+        byte playerId = leftPlayer.PlayerId;
+        string playerName = data.PlayerName;
+        DataSystem? pd = Pd.GetData(playerId);
+        if (pd == null) return;
+        pd.Status = 1;
+    }
+}
+
+[HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
+public static class ForceEndInputPatch
+{
+    public static void Postfix(HudManager __instance)
+    {
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+
+        bool leftShift = Input.GetKey(KeyCode.LeftShift);
+        bool rightShift = Input.GetKey(KeyCode.RightShift);
+
+        if ((Input.GetKeyDown(KeyCode.LeftShift) && rightShift) || (Input.GetKeyDown(KeyCode.RightShift) && leftShift))
+        {
+            if (GameManager.Instance == null) return;
+            IdentitySystem.ForceFinish();
+        }
     }
 }

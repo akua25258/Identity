@@ -23,5 +23,12 @@ public static class Pd
 public class DataSystem(PlayerControl p)
 {
     public PlayerControl Pc { get; set; } = p;
-    public string Role { get; set; } = string.Empty;
+    public string Name { get; set; } = p.Data.PlayerName;
+    public byte Team { get; set; } = byte.MinValue;
+    public string? Role { get; set; } = string.Empty;
+    
+    public byte Status { get; set; } = 1; // 0: その他, 1: 生存, 2: 殺害 3: 追放, 4: 退室
+
+    public int CanUseAbility { get; set; }
+    public byte? TrackingPlayer { get; set; }
 }
