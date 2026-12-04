@@ -1,7 +1,7 @@
 # ⚠️Japanese only⚠️
 日本語話者向けを前提に作成されてるので、英語及び他の言語への対応はしてません。<br>今後のアップデートで対応する可能性はあります。(未定ですが。)
 
-# 🌏️Identity Mod🌏️
+# 🌏️Identity Mod
 ### バニラの機能を拡張する
 - 対戦後のリザルト機能
 - 追加のクラシックゲームモード(1+)
@@ -10,7 +10,7 @@
 - 会議の強制終了コマンド
 ### PC版で使用可能
 - PC版はBepinExをAmongUsフォルダ内に配置した上でpluginフォルダにModを配置することで導入できます
-- 予定: Android版はStarlightを介してプロファイル内にModを配置することで導入できる予定です
+- 予定: Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)を介してプロファイル内にModを配置することで導入できる予定です
 ### アンチチート対策
 - ホスト側のメッセージ送信にレート制限を設定
 ### 公開ルームで使用可能
