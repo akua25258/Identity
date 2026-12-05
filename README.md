@@ -1,7 +1,7 @@
 # ⚠️Japanese only⚠️
 日本語話者向けを前提に作成されてるので、英語及び他の言語への対応はしてません。<br>今後のアップデートで対応する可能性はあります。(未定ですが。)
 
-![](/ModIcon_tentative.jpg)
+![Modのアイコン（仮）](/ModIcon_tentative.jpg)
 # 🌏️Identity Mod
 ### バニラの機能を拡張する
 - 通常マッチを便利にするだけも可能
@@ -11,9 +11,6 @@
 - 予定: 追加のかくれんぼゲームモード(0+)
 - 廃村コマンドとショートカットキー
 - 会議の強制終了コマンド
-### PC版で使用可能
-- PC版はBepinExをAmongUsフォルダ内に配置した上でpluginフォルダにModを配置することで導入できます
-- 予定: Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)を介してプロファイル内にModを配置することで導入できる予定です
 ### アンチチート対策
 - ホスト側のメッセージ送信にレート制限を設定
 ### 公開ルームで使用可能
@@ -22,6 +19,22 @@
 - 予定: 特殊なゲームモードを遊ぶときは20秒間の待ち時間を設けます
 
 注意: Innerslothが推奨した行為ではないため、今後のアプデで禁止される可能性があります。
+
+# 導入方法
+<details>
+<summary>PC版（Steam/Epic）</summary>
+1. BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。
+2. BepinExのpluginフォルダにModを配置してください。
+3. AmongUs.exeを起動すると導入完了です。
+</details>
+<details>
+<summary>PC版（Steam/Epic）</summary>
+1. Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。
+2. StarlightとGoogleアカウントを紐付けてください。
+3. 空のプロファイルを作成してください。
+4. プロファイル内にModを配置してください。
+5. プロファイルを起動すると導入完了です。
+</details>
 
 # Disclaimer / 免責事項
 ```
