@@ -24,17 +24,17 @@
 # 導入方法
 <details>
 <summary>PC版（Steam/Epic）</summary>
-1. BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。
-2. BepinExのpluginフォルダにModを配置してください。
-3. AmongUs.exeを起動すると導入完了です。
++ BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。
++ BepinExのpluginフォルダにModを配置してください。
++ AmongUs.exeを起動すると導入完了です。
 </details>
 <details>
 <summary>PC版（Steam/Epic）</summary>
-1. Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。
-2. StarlightとGoogleアカウントを紐付けてください。
-3. 空のプロファイルを作成してください。
-4. プロファイル内にModを配置してください。
-5. プロファイルを起動すると導入完了です。
++ Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。
++ StarlightとGoogleアカウントを紐付けてください。
++ 空のプロファイルを作成してください。
++ プロファイル内にModを配置してください。
++ プロファイルを起動すると導入完了です。
 </details>
 
 # Disclaimer / 免責事項
