@@ -1,5 +1,5 @@
 # ⚠️Japanese only⚠️
-日本語話者向けを前提に作成されてるので、英語及び他の言語への対応はしてません。<br>今後のアップデートで対応する可能性はあります。(未定ですが。)
+日本語話者向けを前提に作成されてるので、英語及び他の言語への対応はしてません。  今後のアップデートで対応する可能性はあります。(未定ですが。)
 
 ![Modのアイコン（仮）](ModIcon_tentative.jpg)
 # 🌏️Identity Mod
@@ -24,17 +24,17 @@
 # 導入方法
 <details>
 <summary>PC版（Steam/Epic）</summary>
-+ BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。
-+ BepinExのpluginフォルダにModを配置してください。
-+ AmongUs.exeを起動すると導入完了です。
+1. BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。
+2. BepinExのpluginフォルダにModを配置してください。
+3. AmongUs.exeを起動すると導入完了です。
 </details>
 <details>
 <summary>PC版（Steam/Epic）</summary>
-+ Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。
-+ StarlightとGoogleアカウントを紐付けてください。
-+ 空のプロファイルを作成してください。
-+ プロファイル内にModを配置してください。
-+ プロファイルを起動すると導入完了です。
+1. Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。  
+2. StarlightとGoogleアカウントを紐付けてください。  
+3. 空のプロファイルを作成してください。  
+4. プロファイル内にModを配置してください。  
+5. プロファイルを起動すると導入完了です。
 </details>
 
 # Disclaimer / 免責事項
