@@ -4,17 +4,20 @@ namespace Identity;
 
 public static class Data
 {
+    public const string UpdateLogs = "・通信過多によるBANを防ぐ仕組みを導入。\n・廃村コマンドを実装しました。";
+    
     // プラグイン情報と仮データたち
     public const string Guid = "org.akua25258.amongus.identity";
     public const string Name = "Identity";
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 
     public static readonly string[][] Commands = [
-        ["help(/)", "このヘルプを表示します。"],
-        ["/g", "現在のモードの情報を表示します。"],
-        ["/gl", "全モードの一覧を表示します。"],
-        ["result(/r)", "リザルトを表示します。"],
-        ["finish(/end)", "廃村にします。（ホスト限定）"]
+        ["v", "アップデート情報を表示します。"],
+        ["g", "現在のモードを表示します。"],
+        ["gl", "モードの一覧を表示します。"],
+        ["r", "リザルトを表示します。"],
+        ["next", "会議を終了します。（ホスト限定）"],
+        ["end", "廃村にします。（ホスト限定）"]
     ];
 
     public static readonly string[][] Gamemode = [

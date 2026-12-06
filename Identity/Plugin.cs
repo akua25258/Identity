@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using AmongUs.GameOptions;
-using Hazel;
 using InnerNet;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -105,8 +104,8 @@ public static class IdentitySystem
 
     public static void SendResult(PlayerControl p)
     {
-        if (Data.ResultText != null) GlobalChatCommandPatch.SendChat(p, null, Data.ResultText);
-        else GlobalChatCommandPatch.SendChat(p, null, "リザルトが保存されてません。");
+        if (Data.ResultText != null) SendMessage.SendChat(p, "", Data.ResultText);
+        else SendMessage.SendChat(p, "", "リザルトが保存されてません。");
     }
 
     public static void ForceFinish()
@@ -115,7 +114,7 @@ public static class IdentitySystem
         if (GameManager.Instance == null) return;
         if (ShipStatus.Instance == null || !Data.InGame)
         {
-            GlobalChatCommandPatch.SendChat(PlayerControl.LocalPlayer, null, "ゲーム中でのみ実行できます。");
+            SendMessage.SendChat(PlayerControl.LocalPlayer, "", "ゲーム中でのみ実行できます。");
             return;
         }
         
@@ -137,7 +136,7 @@ public static class IdentitySystem
         
         if (!p.AmOwner)
         {
-            GlobalChatCommandPatch.SendChat(p, null, "この部屋は非公式MOD部屋です。\n望まない方は別の部屋への移動をお願いします。\n\n/help でコマンドリストを表示\n\nこのMODは動作が不安定です。\n急にホストが落ちる場合があります。");
+            SendMessage.SendChat(p, "", "この部屋は非公式MOD部屋です。\n望まない方は別の部屋への移動をお願いします。\n\n/help でコマンドリストを表示\n\nこのMODは動作が不安定です。\n急にホストが落ちる場合があります。");
             return;
         }
 
@@ -153,7 +152,7 @@ public static class IdentitySystem
             Data.Enable = true;
             ChatManagerHelper.EnableChat();
             p.Data.PlayerName =
-                $"<size=5><color=#F00>Identity Mod</color></size><br><color=#F55>v{Data.Version}</color><size=5><br></size><color=#0FF>このMODはakua25258が作成しました。</color></size><br><color=#FF0>詳細は /help コマンドを実行してください。</color><br><br><size=2.5><color=#0F0>ルームコード:</size><br><size=5>{roomCode}</color></size>";
+                $"<size=5><color=#F00>Identity Mod</color></size><br><color=#F55>v{Data.Version}</color><size=5><br></size><color=#0FF>このMODはakua25258が作成しました。</color></size><br><color=#FF0>詳細は /help コマンドを実行してください。<br>廃村は 両シフト同時押し で実行できます。</color><br><br><size=2.5><color=#0F0>ルームコード:</size><br><size=5>{roomCode}</color></size>";
             hud.Chat.AddChat(p, "");
             p.Data.PlayerName = Data.OriginalName;
         }
@@ -201,6 +200,7 @@ public class Identity : BasePlugin
             Data.Enable = false;
             Data.AllPlayers.Clear();
             Pd.GetAllData().Clear();
+            SendMessage.Clear();
             Data.Result = null;
             Data.ResultText = null;
         }
@@ -239,101 +239,7 @@ public static class PlayerSetNameChatPatch
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
 public static class GlobalChatCommandPatch
 {
-    private static string c;
-    public static void Postfix(ChatController __instance, PlayerControl sourcePlayer, string chatText)
-    {
-        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-        if (sourcePlayer == null || string.IsNullOrWhiteSpace(chatText)) return;
-        c = chatText;
-
-        if (Equal("/") || Equal("/help")) {
-            string result = "/" + string.Join("\n/", Data.Commands.Select(row => string.Join(" : ", row)));
-            SendChat(sourcePlayer, "コマンド一覧", result);
-        }
-        else if (Equal("/end") || Equal("/finish")) {
-            if (IsHost(sourcePlayer, false)) return;
-            IdentitySystem.ForceFinish();
-        } else if (Equal("/g") || Equal("/gamemode")) {
-            SendChat(sourcePlayer, $"ゲームモード: {Data.Gamemode[Data.Mode][0]}", Data.Gamemode[Data.Mode][1]);
-        } else if (Equal("/gl")) {
-            string result = "";
-            for (byte i = 0; i < Data.Gamemode.Length; i++) result += $"/g {i} : {Data.Gamemode[i][0]}\n";
-            result += "\n/gs (ID) で変更（ホスト限定）";
-            SendChat(sourcePlayer, "ゲームモード一覧", result);
-        } else if (Equal("/r") || Equal("/result")) {
-            IdentitySystem.SendResult(sourcePlayer);
-        } else {
-            for (byte i = 0; i < Data.Gamemode.Length; i++)
-            {
-                if (Equal($"/g {Data.Gamemode[i]}") ||
-                    Equal($"/gamemode {Data.Gamemode[i]}") ||
-                    Equal($"/g {i}") ||
-                    Equal($"/gamemode {i}"))
-                    SendChat(sourcePlayer, $"ゲームモード: {Data.Gamemode[i][0]}", Data.Gamemode[i][1]);
-                if (Equal($"/gs {i}") ||
-                    Equal($"/gs {Data.Gamemode[i]}"))
-                    PlayerControl.LocalPlayer.RpcSendChat($"{Data.Gamemode[i][0]}");
-            }
-        }
-    }
-
-    public static bool Equal(string t)
-    {
-        if (c.Trim().Equals(t, System.StringComparison.OrdinalIgnoreCase)) return true;
-        return false;
-    }
-
-    public static bool IsHost(PlayerControl p, bool? t)
-    {
-        if (!p.AmOwner)
-        {
-            SendChat(p, null, "ホスト限定のコマンドです。");
-            return false;
-        }
-
-        if (t != null)
-        {
-            if (t.Value && ShipStatus.Instance == null) {
-                SendChat(p, null, "ゲーム内でのみ実行できます。");
-                return false;
-            } if (!t.Value && DestroyableSingleton<LobbyBehaviour>.Instance == null) {
-                SendChat(p, null, "ロビー内でのみ実行できます。");
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public static void SendChat(PlayerControl targetPlayer, string? senderName, string message)
-    {
-        var hostPlayer = PlayerControl.LocalPlayer;
-        if (hostPlayer == null || hostPlayer.Data == null || targetPlayer == null) return;
-        
-        if (targetPlayer.AmOwner)
-        {
-            string orig = hostPlayer.Data.PlayerName;
-            string t;
-            if (!senderName.IsNullOrWhiteSpace()) {
-                hostPlayer.Data.PlayerName = $"<size=2.5><color=#0FF>{senderName}</color></size>";
-                t = "<br>";
-            } else t = "";
-            DestroyableSingleton<HudManager>.Instance?.Chat?.AddChat(hostPlayer, $"{t}{message}");
-            hostPlayer.Data.PlayerName = orig;
-            return;
-        }
-
-        string text;
-        if (senderName.IsNullOrWhiteSpace()) text = message;
-        else text = $"【== {senderName} ==】\n{message}";
-        
-        if (text.Length > 100) text = text.Substring(0, 97) + "...";
-        
-        int targetClientId = targetPlayer.OwnerId;
-
-        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(hostPlayer.NetId, (byte)RpcCalls.SendChat, SendOption.Reliable, targetClientId);
-        writer.Write(text);
-        AmongUsClient.Instance.FinishRpcImmediately(writer);
-    }
+    public static void Postfix(ChatController __instance, PlayerControl sourcePlayer, string chatText) => Command.Send(__instance, sourcePlayer, chatText);
 }
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
@@ -414,8 +320,8 @@ public static class GameStartManagerUpdatePatch
         
         if (!_isWaiting) return;
 
-        if (_delayTimer > 1f) _delayTimer -= Time.deltaTime;
-        else
+        _delayTimer -= Time.deltaTime;
+        if (_delayTimer <= 0)
         {
             _isWaiting = false;
 
@@ -424,7 +330,7 @@ public static class GameStartManagerUpdatePatch
             if (hostPlayer != null && !string.IsNullOrEmpty(result))
             {
                 if (result.Length > 100) result = result.Substring(0, 97) + "...";
-                hostPlayer.RpcSendChat(result);
+                SendMessage.SendChat(result);
             }
         }
     }
@@ -459,11 +365,16 @@ public static class OnPlayerLeftPatch
 
         PlayerControl leftPlayer = data.Character;
         byte playerId = leftPlayer.PlayerId;
-        string playerName = data.PlayerName;
         DataSystem? pd = Pd.GetData(playerId);
         if (pd == null) return;
         pd.Status = 1;
     }
+}
+
+[HarmonyPatch(typeof(HudManager), nameof(HudManager.Start))]
+public static class HudStartPatch
+{
+    // public static void Postfix(HudManager __instance) => Ui.Create(__instance);
 }
 
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
@@ -471,7 +382,10 @@ public static class ForceEndInputPatch
 {
     public static void Postfix(HudManager __instance)
     {
-        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+        if (AmongUsClient.Instance == null) return;
+        // Ui.Update();
+        if (!AmongUsClient.Instance.AmHost) return;
+        if (Data.Enable) SendMessage.Timer(Time.deltaTime);
 
         bool leftShift = Input.GetKey(KeyCode.LeftShift);
         bool rightShift = Input.GetKey(KeyCode.RightShift);
@@ -479,7 +393,7 @@ public static class ForceEndInputPatch
         if ((Input.GetKeyDown(KeyCode.LeftShift) && rightShift) || (Input.GetKeyDown(KeyCode.RightShift) && leftShift))
         {
             if (GameManager.Instance == null) return;
-            IdentitySystem.ForceFinish();
+            if (Room.InHallway(PlayerControl.LocalPlayer)) IdentitySystem.ForceFinish();
         }
     }
 }

@@ -87,7 +87,6 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\UnityEngine.Inpu
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Core.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Assembly-CSharp-firstpass.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Unity.LevelPlay.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Unity.Addressables.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Rewired_Core.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.dll
@@ -104,11 +103,6 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\StableNameDotNet
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\WasmDisassembler.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\AssetRipper.CIL.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\MonoMod.Backports.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Memory.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Threading.Tasks.Extensions.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Text.Json.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Reflection.Metadata.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.Microsoft.Bcl.AsyncInterfaces.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppMono.Security.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Numerics.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Configuration.dll
@@ -116,9 +110,6 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Run
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Data.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Il2CppSystem.Xml.Linq.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\MonoMod.ILHelpers.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Numerics.Vectors.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Text.Encodings.Web.dll
-C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Sentry.System.Collections.Immutable.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Core.xml
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.IL2CPP.xml
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.IL2CPP.dll.config
