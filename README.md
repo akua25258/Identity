@@ -24,7 +24,7 @@
 # 導入方法
 <details>
 <summary>PC版（Steam/Epic）</summary>
-1. BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。  
+1. BepinExをAmongUsフォルダ内に配置してmod環境を作ってください。<br>
 2. BepinExのpluginフォルダにModを配置してください。<br>
 3. AmongUs.exeを起動すると導入完了です。<br>
 </details>
