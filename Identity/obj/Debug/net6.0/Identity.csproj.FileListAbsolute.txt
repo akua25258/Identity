@@ -1,3 +1,9 @@
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.csproj.AssemblyReference.cache
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.AssemblyInfoInputs.cache
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.AssemblyInfo.cs
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.csproj.CoreCompileInputs.cache
+C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.sourcelink.json
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Identity.deps.json
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Identity.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\Identity.pdb
@@ -115,12 +121,6 @@ C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.IL
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.IL2CPP.dll.config
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Preloader.Core.xml
 C:\Users\akua2\RiderProjects\Identity\Identity\bin\Debug\net6.0\BepInEx.Unity.Common.xml
-C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.csproj.AssemblyReference.cache
-C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.AssemblyInfoInputs.cache
-C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.AssemblyInfo.cs
-C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.csproj.CoreCompileInputs.cache
-C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.sourcelink.json
 C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.csproj.Up2Date
 C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\Identity.dll
 C:\Users\akua2\RiderProjects\Identity\Identity\obj\Debug\net6.0\refint\Identity.dll

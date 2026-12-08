@@ -1,6 +1,7 @@
 ﻿using AmongUs.GameOptions;
+using Identity.data;
 
-namespace Identity;
+namespace Identity.System;
 
 public static class Role
 {

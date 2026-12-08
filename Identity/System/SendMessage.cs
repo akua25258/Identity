@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Hazel;
 
-namespace Identity;
+namespace Identity.System;
 
 public static class SendMessage
 {

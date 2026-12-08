@@ -1,7 +1,8 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using AmongUs.GameOptions;
+using System;
+using Identity.data;
+using Identity.Data;
+using Identity.Mode;
+using Identity.System;
 using InnerNet;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,152 +13,6 @@ using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using TMPro;
-
-public static class IdentitySystem
-{
-    public static string GetWinner()
-    {
-        EndGameResult? r = Data.Result;
-        if (r == null) return "不明(データがありません)";
-        
-        GameOverReason reason = r.GameOverReason;
-        switch (reason)
-        {
-            case GameOverReason.CrewmatesByVote:
-            case GameOverReason.CrewmatesByTask:
-            case GameOverReason.ImpostorDisconnect:
-            case GameOverReason.HideAndSeek_CrewmatesByTimer:
-                return "クルーメイト";
-            case GameOverReason.ImpostorsByVote:
-            case GameOverReason.ImpostorsByKill:
-            case GameOverReason.ImpostorsBySabotage:
-            case GameOverReason.CrewmateDisconnect:
-            case GameOverReason.HideAndSeek_ImpostorsByKills:
-                return "インポスター";
-            default:
-                return $"不明({reason})";
-        }
-    }
-
-    public static string GetReason()
-    {
-        EndGameResult? r = Data.Result;
-        if (r == null) return "不明(データがありません)";
-        
-        GameOverReason reason = r.GameOverReason;
-        switch (reason)
-        {
-            case GameOverReason.CrewmatesByVote:
-                return "投票";
-            case GameOverReason.CrewmatesByTask:
-                return "タスク完了";
-            case GameOverReason.CrewmateDisconnect:
-                return "退室";
-            case GameOverReason.HideAndSeek_CrewmatesByTimer:
-                return "逃走成功";
-            case GameOverReason.ImpostorsByVote:
-                return "追放";
-            case GameOverReason.ImpostorsByKill:
-                return "殺害";
-            case GameOverReason.ImpostorsBySabotage:
-                return "サボタージュ";
-            case GameOverReason.ImpostorDisconnect:
-                return "退室";
-            case GameOverReason.HideAndSeek_ImpostorsByKills:
-                return "全員確保";
-            default:
-                return $"不明({reason})";
-        }
-    }
-
-    public static void SetResult()
-    {
-        StringBuilder sb = new();
-        sb.Clear();
-        
-        string winner = GetWinner();
-        string reason = GetReason();
-        
-        if (Data.IsForceEnded) sb.Append("ホストによって強制終了（廃村）しました。");
-        else sb.Append($"{reason}によって{winner}の勝利");
-        sb.Append("\n");
-        
-        if (GameOptionsManager.Instance.CurrentGameOptions.GameMode == GameModes.HideNSeek)
-        {
-            string imposter = "";
-            HashSet<string> survivor = new();
-            foreach (DataSystem d in Pd.GetAllData())
-            {
-                if (d.Role == null) continue;
-                if (d.Role.Equals("インポスター")) imposter = d.Name;
-                else if (!d.Pc.Data.Disconnected && !d.Pc.Data.IsDead) survivor.Add(d.Name);
-            }
-
-            sb.Append($"鬼: {imposter}");
-            sb.Append("\n\n【生存者】");
-            if (survivor.Any()) foreach (string name in survivor) sb.Append($"\n・{name}");
-            else sb.Append("\n全滅！生存者なし！");
-        } else foreach (DataSystem d in Pd.GetAllData()) if (d.Role != null) if (!d.Role.Equals("クルー")) sb.Append($"\n{d.Pc.Data.GetPlayerColorString()}（{d.Role}）");
-        
-        Data.ResultText = sb.ToString();
-    }
-
-    public static void SendResult(PlayerControl p)
-    {
-        if (Data.ResultText != null) SendMessage.SendChat(p, "", Data.ResultText);
-        else SendMessage.SendChat(p, "", "リザルトが保存されてません。");
-    }
-
-    public static void ForceFinish()
-    {
-        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-        if (GameManager.Instance == null) return;
-        if (ShipStatus.Instance == null || !Data.InGame)
-        {
-            SendMessage.SendChat(PlayerControl.LocalPlayer, "", "ゲーム中でのみ実行できます。");
-            return;
-        }
-        
-        Data.IsForceEnded = true;
-        GameManager.Instance.RpcEndGame(GameOverReason.ImpostorDisconnect, false);
-    }
-
-    public static void SendWelcome(PlayerControl p)
-    {
-        Pd.AddData(p);
-        byte id = p.PlayerId;
-
-        if (Data.AllPlayers.Contains(id))
-        {
-            if (p.AmOwner) GameStartManagerUpdatePatch.StartDelayTimer();
-            Data.AllPlayers.Remove(id);
-            return;
-        }
-        
-        if (!p.AmOwner)
-        {
-            SendMessage.SendChat(p, "", "この部屋は非公式MOD部屋です。\n望まない方は別の部屋への移動をお願いします。\n\n/help でコマンドリストを表示\n\nこのMODは動作が不安定です。\n急にホストが落ちる場合があります。");
-            return;
-        }
-
-        if (Data.Enable) return;
-        Data.OriginalName = p.Data.PlayerName;
-        
-        string roomCode = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
-        if (roomCode == null) return;
-
-        var hud = DestroyableSingleton<HudManager>.Instance;
-        if (hud != null && hud.Chat != null)
-        {
-            Data.Enable = true;
-            ChatManagerHelper.EnableChat();
-            p.Data.PlayerName =
-                $"<size=5><color=#F00>Identity Mod</color></size><br><color=#F55>v{Data.Version}</color><size=5><br></size><color=#0FF>このMODはakua25258が作成しました。</color></size><br><color=#FF0>詳細は /help コマンドを実行してください。<br>廃村は 両シフト同時押し で実行できます。</color><br><br><size=2.5><color=#0F0>ルームコード:</size><br><size=5>{roomCode}</color></size>";
-            hud.Chat.AddChat(p, "");
-            p.Data.PlayerName = Data.OriginalName;
-        }
-    }
-}
 
 public static class ChatManagerHelper
 {
@@ -172,7 +27,7 @@ public static class ChatManagerHelper
     }
 }
 
-[BepInPlugin(Data.Guid, Data.Name, Data.Version)]
+[BepInPlugin(Data.Data.Guid, Data.Data.Name, Data.Data.Version)]
 [BepInProcess("Among Us.exe")]
 public class Identity : BasePlugin
 {
@@ -183,9 +38,9 @@ public class Identity : BasePlugin
     public override void Load()
     {
         Instance = this;
-        Log.LogInfo($"成功。{Data.Name} MODを起動しました。");
+        Log.LogInfo($"成功。{Data.Data.Name} MODを起動しました。");
 
-        _harmony = new Harmony(Data.Guid);
+        _harmony = new Harmony(Data.Data.Guid);
         _harmony.PatchAll();
 
         SceneManager.add_sceneLoaded((UnityEngine.Events.UnityAction<Scene, LoadSceneMode>)OnSceneLoaded);
@@ -196,13 +51,14 @@ public class Identity : BasePlugin
     {
         public static void Postfix()
         {
-            Data.InGame = false;
-            Data.Enable = false;
-            Data.AllPlayers.Clear();
+            Data.Data.InGame = false;
+            Data.Data.Enable = false;
+            Data.Data.AllPlayers.Clear();
             Pd.GetAllData().Clear();
             SendMessage.Clear();
-            Data.Result = null;
-            Data.ResultText = null;
+            GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
+            Data.Data.Result = null;
+            Data.Data.ResultText = null;
         }
     }
 
@@ -220,6 +76,7 @@ public class Identity : BasePlugin
         public static void Postfix(AmongUsClient __instance)
         {
             ModManager.Instance.ShowModStamp();
+            GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
         }
     }
 }
@@ -231,8 +88,12 @@ public static class PlayerSetNameChatPatch
     {
         if (__instance == null || AmongUsClient.Instance == null) return;
         if (DestroyableSingleton<LobbyBehaviour>.Instance == null) return;
-        if (Pd.GetData(__instance.PlayerId) == null && Data.AllPlayers.Contains(__instance.PlayerId)) return;
-        IdentitySystem.SendWelcome(__instance);
+        if (Pd.GetData(__instance.PlayerId) == null && Data.Data.AllPlayers.Contains(__instance.PlayerId)) return;
+        Main.SendWelcome(__instance);
+        if (!__instance.AmOwner) return;
+        
+        Data.Data.CanJoin = true;
+        Data.Data.KickNonAgree = false;
     }
 }
 
@@ -260,13 +121,23 @@ public static class OnMeeting
 {
     public static void Postfix(MeetingHud __instance)
     {
-        Data.Day++;
-        BepInEx.Logging.Logger.CreateLogSource($"会議フェーズ Day{Data.Day}");
-        foreach (PlayerControl p in PlayerControl.AllPlayerControls)
+        Data.Data.Day++;
+        BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"会議フェーズ Day{Data.Data.Day}");
+        if (Data.Data.Day == 1)
         {
-            DataSystem? d = Pd.GetData(p.PlayerId);
-            if (d == null) continue;
+            string text = Gm.Mode switch
+            {
+                0 => "通常マッチスタート",
+                1 => "【ランクマッチ】\n勝利に",
+                _ => string.Empty
+            };
+            if (text != string.Empty) SendMessage.SendChat(text);
         }
+        // foreach (PlayerControl p in PlayerControl.AllPlayerControls)
+        // {
+        //     DataSystem? d = Pd.GetData(p.PlayerId);
+        //     if (d == null) continue;
+        // }
     }
 }
 
@@ -285,12 +156,12 @@ public static class IntroCutsceneEndPatch
 {
     public static void Postfix()
     {
-        Data.Day = 0;
-        Data.IsForceEnded = false;
-        Data.AllPlayers.Clear();
-        foreach (PlayerControl p in PlayerControl.AllPlayerControls) Data.AllPlayers.Add(p.PlayerId);
+        Data.Data.Day = 0;
+        Data.Data.IsForceEnded = false;
+        Data.Data.AllPlayers.Clear();
+        foreach (PlayerControl p in PlayerControl.AllPlayerControls) Data.Data.AllPlayers.Add(p.PlayerId);
         Role.UpdateRole();
-        Data.InGame = true;
+        Data.Data.InGame = true;
     }
 }
 
@@ -300,23 +171,67 @@ public static class OnGameEndPatch
     public static void Prefix(AmongUsClient __instance, [HarmonyArgument(0)] EndGameResult? endGameResult)
     {
         if (endGameResult == null) return;
-        Data.Result = endGameResult;
-        IdentitySystem.SetResult();
+        Data.Data.Result = endGameResult;
+        Main.SetResult();
+        GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
     }
 }
 
 [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
 public static class GameStartManagerUpdatePatch
 {
+    public static float timer;
+    
     private static float _delayTimer;
     private static bool _isWaiting;
 
     public static void Postfix(GameStartManager __instance)
     {
         if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || __instance.StartButton == null) return;
+
+        timer -= Time.deltaTime;
+        string time = TimeSpan.FromSeconds(timer).ToString(@"mm\:ss");
+        
+        if (timer <= 0f) GameStartManager.Instance.BeginGame();
+        else if (timer <= 180f) {
+            time = "<color=#F00>" + time + "</color>";
+            if (!Data.Data.KickNonAgree)
+            {
+                foreach (PlayerControl p in PlayerControl.AllPlayerControls) if (!p.AmOwner && !Json.Load().TryGetValue(p.Puid, out _)) Main.KickPlayer(p);
+                Data.Data.KickNonAgree = true;
+                SendMessage.SendChat("部屋解散まで残り3分になったため、\n規約に同意してない人をキックしました。");
+            }
+        } else if (timer <= 300f) {
+            time = "<color=#FF0>" + time + "</color>";
+            if (Data.Data.CanJoin)
+            {
+                SendMessage.SendChat("部屋解散まで残り5分になったため、\n新規プレイヤーの入室を禁止にしました。");
+                foreach (PlayerControl p in PlayerControl.AllPlayerControls) if (!p.AmOwner && Json.Puid().Contains(p.Puid)) MessageList.NoAgree(p);
+                Data.Data.CanJoin = false;
+            }
+        }
+
+        int player = 0;
+        string noAgree = string.Empty;
+        foreach (PlayerControl pc in PlayerControl.AllPlayerControls)
+        {
+            player++;
+            if (pc.AmOwner) continue;
+            if (Json.Puid().Contains(pc.Puid)) continue;
+            if (noAgree != string.Empty) noAgree += " | ";
+            noAgree += pc.Data.PlayerName;
+        }
+        
         __instance.StartButton.gameObject.SetActive(true);
-        __instance.StartButton.enabled = true;
-        __instance.StartButton.SetButtonEnableState(true);
+        var textComponent = __instance.StartButton.GetComponentInChildren<TextMeshPro>(true);
+        __instance.StartButton.enabled = noAgree == string.Empty;
+        __instance.StartButton.SetButtonEnableState(noAgree == string.Empty);
+        if (textComponent != null)
+        {
+            if (noAgree == string.Empty) textComponent.text = player >= 4 ? $"ゲームを開始 ({time})" : $"残り{4 - player}人 ({time})";
+            else textComponent.text = $"<color=#F00>{noAgree} の同意待ち</color> ({time})";
+            // textComponent.ForceMeshUpdate();
+        }
         
         if (!_isWaiting) return;
 
@@ -326,7 +241,7 @@ public static class GameStartManagerUpdatePatch
             _isWaiting = false;
 
             var hostPlayer = PlayerControl.LocalPlayer;
-            string? result = Data.ResultText;
+            string? result = Data.Data.ResultText;
             if (hostPlayer != null && !string.IsNullOrEmpty(result))
             {
                 if (result.Length > 100) result = result.Substring(0, 97) + "...";
@@ -341,7 +256,19 @@ public static class GameStartManagerUpdatePatch
         _isWaiting = true;
     }
 }
-    
+
+[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerJoined))]
+public static class PreSpawnKickPatch
+{
+    public static void Postfix(AmongUsClient __instance, ClientData? data)
+    {
+        if (__instance == null || !AmongUsClient.Instance.AmHost) return;
+        if (data == null || data.Id == __instance.ClientId) return;
+
+        if (!Data.Data.CanJoin || Data.Data.BanPlayers.Contains(data.ProductUserId)) AmongUsClient.Instance.KickPlayer(data.Id, false);
+    }
+}
+
 [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
 public static class GameStartManagerBeginGamePatch
 {
@@ -362,12 +289,14 @@ public static class OnPlayerLeftPatch
     public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData? data, [HarmonyArgument(1)] DisconnectReasons reason)
     {
         if (data == null || data.Character == null) return;
-
         PlayerControl leftPlayer = data.Character;
+
+        if (!Json.Load().TryGetValue(leftPlayer.Puid, out _)) Data.Data.BanPlayers.Add(leftPlayer.Puid);
         byte playerId = leftPlayer.PlayerId;
+        
         DataSystem? pd = Pd.GetData(playerId);
-        if (pd == null) return;
-        pd.Status = 1;
+        if (pd == null || !Data.Data.InGame) return;
+        pd.Status = 4;
     }
 }
 
@@ -385,7 +314,11 @@ public static class ForceEndInputPatch
         if (AmongUsClient.Instance == null) return;
         // Ui.Update();
         if (!AmongUsClient.Instance.AmHost) return;
-        if (Data.Enable) SendMessage.Timer(Time.deltaTime);
+        if (Data.Data.Enable)
+        {
+            Gm.Time += Time.deltaTime;
+            SendMessage.Timer(Time.deltaTime);
+        }
 
         bool leftShift = Input.GetKey(KeyCode.LeftShift);
         bool rightShift = Input.GetKey(KeyCode.RightShift);
@@ -393,7 +326,7 @@ public static class ForceEndInputPatch
         if ((Input.GetKeyDown(KeyCode.LeftShift) && rightShift) || (Input.GetKeyDown(KeyCode.RightShift) && leftShift))
         {
             if (GameManager.Instance == null) return;
-            if (Room.InHallway(PlayerControl.LocalPlayer)) IdentitySystem.ForceFinish();
+            Main.ForceFinish();
         }
     }
 }
