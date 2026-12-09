@@ -4,12 +4,47 @@ using System.Text;
 using AmongUs.GameOptions;
 using Identity.data;
 using Identity.Data;
+using Identity.Mode;
 using InnerNet;
 
 namespace Identity.System;
 
 public static class Main
 {
+    public static void SetResult()
+    {
+        StringBuilder sb = new();
+        sb.Clear();
+        
+        string winner = GetWinner();
+        string reason = GetReason();
+        
+        if (Data.Data.IsForceEnded) sb.Append("ホストによって強制終了（廃村）しました。");
+        else sb.Append($"{reason}によって{winner}の勝利");
+        sb.Append("\n");
+        
+        if (GameOptionsManager.Instance.CurrentGameOptions.GameMode == GameModes.HideNSeek)
+        {
+            string imposter = "";
+            HashSet<string> survivor = new();
+            foreach (DataSystem d in Pd.GetAllData())
+            {
+                if (d.Role.Equals("インポスター")) imposter = d.Name;
+                else if (!d.Pc.Data.Disconnected && !d.Pc.Data.IsDead) survivor.Add(d.Name);
+            }
+
+            sb.Append($"鬼: {imposter}");
+            sb.Append("\n\n【生存者】");
+            if (survivor.Any()) foreach (string name in survivor) sb.Append($"\n・{name}");
+            else sb.Append("\n全滅！生存者なし！");
+        } else {
+            if (Gm.Mode == 2) sb.Append(Gm.Pair(true, true));
+            else foreach (DataSystem d in Pd.GetAllData()) if (!d.Role.Equals("クルー")) sb.Append($"\n{d.Pc.Data.GetPlayerColorString()}（{d.Role}）");
+        }
+        
+        Data.Data.ResultText = sb.ToString();
+    }
+    
     private static string GetWinner()
     {
         EndGameResult? r = Data.Data.Result;
@@ -63,38 +98,6 @@ public static class Main
             default:
                 return $"不明({reason})";
         }
-    }
-
-    public static void SetResult()
-    {
-        StringBuilder sb = new();
-        sb.Clear();
-        
-        string winner = GetWinner();
-        string reason = GetReason();
-        
-        if (Data.Data.IsForceEnded) sb.Append("ホストによって強制終了（廃村）しました。");
-        else sb.Append($"{reason}によって{winner}の勝利");
-        sb.Append("\n");
-        
-        if (GameOptionsManager.Instance.CurrentGameOptions.GameMode == GameModes.HideNSeek)
-        {
-            string imposter = "";
-            HashSet<string> survivor = new();
-            foreach (DataSystem d in Pd.GetAllData())
-            {
-                if (d.Role == null) continue;
-                if (d.Role.Equals("インポスター")) imposter = d.Name;
-                else if (!d.Pc.Data.Disconnected && !d.Pc.Data.IsDead) survivor.Add(d.Name);
-            }
-
-            sb.Append($"鬼: {imposter}");
-            sb.Append("\n\n【生存者】");
-            if (survivor.Any()) foreach (string name in survivor) sb.Append($"\n・{name}");
-            else sb.Append("\n全滅！生存者なし！");
-        } else foreach (DataSystem d in Pd.GetAllData()) if (d.Role != null) if (!d.Role.Equals("クルー")) sb.Append($"\n{d.Pc.Data.GetPlayerColorString()}（{d.Role}）");
-        
-        Data.Data.ResultText = sb.ToString();
     }
 
     public static void ForceFinish()

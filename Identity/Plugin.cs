@@ -56,6 +56,7 @@ public class Identity : BasePlugin
             Data.Data.AllPlayers.Clear();
             Pd.GetAllData().Clear();
             SendMessage.Clear();
+            Data.Data.Day = 0;
             GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
             Data.Data.Result = null;
             Data.Data.ResultText = null;
@@ -91,6 +92,7 @@ public static class PlayerSetNameChatPatch
         if (Pd.GetData(__instance.PlayerId) == null && Data.Data.AllPlayers.Contains(__instance.PlayerId)) return;
         Main.SendWelcome(__instance);
         if (!__instance.AmOwner) return;
+        Json.SetData(__instance, true);
         
         Data.Data.CanJoin = true;
         Data.Data.KickNonAgree = false;
@@ -122,17 +124,8 @@ public static class OnMeeting
     public static void Postfix(MeetingHud __instance)
     {
         Data.Data.Day++;
-        BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"会議フェーズ Day{Data.Data.Day}");
-        if (Data.Data.Day == 1)
-        {
-            string text = Gm.Mode switch
-            {
-                0 => "通常マッチスタート",
-                1 => "【ランクマッチ】\n勝利に",
-                _ => string.Empty
-            };
-            if (text != string.Empty) SendMessage.SendChat(text);
-        }
+        BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"会議フェーズ Day {Data.Data.Day}");
+        if (Data.Data.Day == 1) Gm.SendModeMessage();
         // foreach (PlayerControl p in PlayerControl.AllPlayerControls)
         // {
         //     DataSystem? d = Pd.GetData(p.PlayerId);
@@ -161,6 +154,7 @@ public static class IntroCutsceneEndPatch
         Data.Data.AllPlayers.Clear();
         foreach (PlayerControl p in PlayerControl.AllPlayerControls) Data.Data.AllPlayers.Add(p.PlayerId);
         Role.UpdateRole();
+        Gm.Start();
         Data.Data.InGame = true;
     }
 }
@@ -206,7 +200,7 @@ public static class GameStartManagerUpdatePatch
             if (Data.Data.CanJoin)
             {
                 SendMessage.SendChat("部屋解散まで残り5分になったため、\n新規プレイヤーの入室を禁止にしました。");
-                foreach (PlayerControl p in PlayerControl.AllPlayerControls) if (!p.AmOwner && Json.Puid().Contains(p.Puid)) MessageList.NoAgree(p);
+                foreach (PlayerControl p in PlayerControl.AllPlayerControls) if (!p.AmOwner && !Json.Puid().Contains(p.Puid)) MessageList.NoAgree(p);
                 Data.Data.CanJoin = false;
             }
         }

@@ -75,7 +75,7 @@ public static class SendMessage
     {
         string[] data = Queue2.Dequeue();
 
-        string text = !data[1].IsNullOrWhiteSpace() ? $"【== {data[1]} ==】\n{data[2]}" : data[2];
+        string text = !data[1].IsNullOrWhiteSpace() ? $"【{data[1]}】\n{data[2]}" : data[2];
         if (text.Length > 100) text = text.Substring(0, 97) + "...";
         
         MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)RpcCalls.SendChat, SendOption.Reliable, int.Parse(data[0]));

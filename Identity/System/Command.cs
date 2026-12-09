@@ -39,10 +39,10 @@ public static class Command
         } else if (Equal("/v") || Equal("/update")) {
             SendMessage.SendChat(p, "アップデート情報", Data.Data.UpdateLogs);
         } else if (Equal("/g") || Equal("/gamemode")) {
-            SendMessage.SendChat(p, $"ゲームモード: {Data.Data.Gamemode[Gm.Mode][0]}", Data.Data.Gamemode[Gm.Mode][1]);
+            SendMessage.SendChat(p, $"ゲームモード: {Data.Data.GamemodeClassic[Gm.Mode][0]}", Data.Data.GamemodeClassic[Gm.Mode][1]);
         } else if (Equal("/gl")) {
             string result = string.Empty;
-            for (byte i = 0; i < Data.Data.Gamemode.Length; i++) result += $"/g {i} : {Data.Data.Gamemode[i][0]}\n";
+            for (byte i = 0; i < Data.Data.GamemodeClassic.Length; i++) result += $"/g {i} : {Data.Data.GamemodeClassic[i][0]}\n";
             result += "\n/gs (ID) で変更（ホスト限定）";
             SendMessage.SendChat(p, "ゲームモード一覧", result);
         } else if (Equal("/rank")) {
@@ -54,20 +54,20 @@ public static class Command
             Data.Data.BanPlayers.Clear();
             MessageList.SendResetMessage(p);
         } else {
-            for (byte i = 0; i < Data.Data.Gamemode.Length; i++)
+            for (byte i = 0; i < Data.Data.GamemodeClassic.Length; i++)
             {
-                if (Equal($"/g {Data.Data.Gamemode[i]}") ||
-                    Equal($"/gamemode {Data.Data.Gamemode[i]}") ||
+                if (Equal($"/g {Data.Data.GamemodeClassic[i]}") ||
+                    Equal($"/gamemode {Data.Data.GamemodeClassic[i]}") ||
                     Equal($"/g {i}") ||
                     Equal($"/gamemode {i}")) {
-                    SendMessage.SendChat(p, $"ゲームモード: {Data.Data.Gamemode[i][0]}", Data.Data.Gamemode[i][1]);
+                    SendMessage.SendChat(p, $"ゲームモード: {Data.Data.GamemodeClassic[i][0]}", Data.Data.GamemodeClassic[i][1]);
                     return;
-                } if (Equal($"/gs {i}") || Equal($"/gs {Data.Data.Gamemode[i]}"))
+                } if (Equal($"/gs {i}") || Equal($"/gs {Data.Data.GamemodeClassic[i]}"))
                     if (IsHost(p, false))
                     {
                         Gm.Mode = i;
-                        SendMessage.SendChat($"【変更】ゲームモードを変更しました。\n現在のモード: {Data.Data.Gamemode[i][0]}");
-                        SendMessage.SendChat($"【ゲームモード: {Data.Data.Gamemode[i][0]}】\n{Data.Data.Gamemode[i][1]}");
+                        SendMessage.SendChat($"【変更】ゲームモードを変更しました。\n現在のモード: {Data.Data.GamemodeClassic[i][0]}");
+                        SendMessage.SendChat($"【ゲームモード: {Data.Data.GamemodeClassic[i][0]}】\n{Data.Data.GamemodeClassic[i][1]}");
                         return;
                     }
             }

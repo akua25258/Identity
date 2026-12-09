@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Identity;
+namespace Identity.Other;
 
 public static class Room
 {

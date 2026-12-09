@@ -11,7 +11,7 @@ public static class Pd
         if (GetData(p.PlayerId) == null) Data.Add(new DataSystem(p));
     }
 
-    public static HashSet<DataSystem> GetAllData() { return Data;}
+    public static HashSet<DataSystem> GetAllData() { return Data; }
 
     public static DataSystem? GetData(byte id)
     {
@@ -26,7 +26,7 @@ public class DataSystem(PlayerControl p)
     public readonly string Name = p.Data.PlayerName;
     
     public byte Team = byte.MinValue;
-    public string? Role = string.Empty;
+    public string Role = string.Empty;
     
     public int Point;
 
