@@ -23,6 +23,8 @@ Innerslothが推奨していない行為のため、
 バグ報告は「ここのGithubにあるIssues」にお願いします。<br>
 間違っても公式には報告しないでください。
 
+---
+
 ![Modのアイコン（仮）](ModIcon_tentative.jpg)
 
 # 🌏️Identity Mod
