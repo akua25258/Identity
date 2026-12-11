@@ -70,7 +70,7 @@ Innerslothが推奨していない行為のため、
 ---
 導入方法が確定したら編集します。
 ---
-1. Android版はStarlight__[(導入リンク)](https://play.google.com/store/apps/details?id=dev.allofus.starlight)__をインストールしてください<br>
+1. Starlightをインストールしてください👉️https://play.google.com/store/apps/details?id=dev.allofus.starlight<br>
 2. StarlightとGoogleアカウントを紐付けてください<br>
 3. 導入方法なし
 </details>
