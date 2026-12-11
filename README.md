@@ -66,14 +66,18 @@ Innerslothが推奨していない行為のため、
 <details>
 <summary>スマホ版（Androidのみ）</summary>
 導入方法が確定したら編集します。
-1. ~~Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください~~<br>
-2. ~~StarlightとGoogleアカウントを紐付けてください~~<br>
+1. Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください<br>
+2. StarlightとGoogleアカウントを紐付けてください<br>
 3. 導入方法なし
 </details>
 
 # Disclaimer / 免責事項
 ```
-このMODはAmong UsまたはInnersloth LLCとは一切関係がなく、その内容はInnersloth LLCによって承認または後援されているものではありません。ここに記載されている素材の一部はInnersloth LLCの所有物です。© Innersloth LLC.
+[JP] このMODはAmong UsまたはInnersloth LLCとは一切関係がなく、
+その内容はInnersloth LLCによって承認または後援されているものではありません。
+ここに記載されている素材の一部はInnersloth LLCの所有物です。© Innersloth LLC.
 
-This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.
+[EN] This mod is not affiliated with Among Us or Innersloth LLC,
+and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC.
+Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.
 ```
