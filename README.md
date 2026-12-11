@@ -29,12 +29,11 @@
 3. AmongUs.exeを起動すると導入完了です。<br>
 </details>
 <details>
-<summary>PC版（Steam/Epic）</summary>
-1. Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。<br>
-2. StarlightとGoogleアカウントを紐付けてください。<br>
-3. 空のプロファイルを作成してください。<br>
-4. プロファイル内にModを配置してください。<br>
-5. プロファイルを起動すると導入完了です。<br>
+<summary>スマホ版（Androidのみ）</summary>
+導入方法が確定したら編集します。
+~~1. Android版はStarlight[__(導入リンク)__](https://play.google.com/store/apps/details?id=dev.allofus.starlight)をインストールしてください。<br>
+2. StarlightとGoogleアカウントを紐付けてください。~~<br>
+3. 導入方法なし
 </details>
 
 # Disclaimer / 免責事項
