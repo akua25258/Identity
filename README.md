@@ -56,20 +56,16 @@ Innerslothが推奨していない行為のため、
 | 9 | 自動的にスタート処理を実行 |
 # 導入方法
 <details>
-<summary>PC版（Steam/Epic）</summary>
----
+<summary>🖥️PC版（Steam/Epic）</summary>
 既にMod環境がある方は3から読んでください。
----
 1. BepinExをAmongUsフォルダ内に配置してください<br>
 2. AmongUs.exeを起動してMod環境を構築してください<br>
 3. BepinExのpluginフォルダにModを配置してください<br>
 4. AmongUs.exeを起動すると導入完了です<br>
 </details>
 <details>
-<summary>スマホ版（Androidのみ）</summary>
----
+<summary>📱スマホ版（Androidのみ）</summary>
 導入方法が確定したら編集します。
----
 1. Starlightをインストールしてください👉️https://play.google.com/store/apps/details?id=dev.allofus.starlight<br>
 2. StarlightとGoogleアカウントを紐付けてください<br>
 3. 導入方法なし
