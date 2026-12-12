@@ -49,7 +49,11 @@ public static class SendMessage
         _q = 0;
     }
 
-    public static void TimeSet(string t) { _q = (float) t.Length / 90 + 1.25f; }
+    public static void TimeSet(string t)
+    {
+        float time = (float)t.Length / 90 + 1.25f;
+        if (_q < time) _q = time;
+    }
 
     public static void Timer(float t)
     {

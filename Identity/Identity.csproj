@@ -12,51 +12,69 @@
         <!-- BepInEx / Harmony 基本参照 -->
         <Reference Include="BepInEx.Core">
             <HintPath>$(GameDir)\BepInEx\core\BepInEx.Core.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="BepInEx.Unity.IL2CPP">
             <HintPath>$(GameDir)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="0Harmony">
             <HintPath>$(GameDir)\BepInEx\core\0Harmony.dll</HintPath>
+            <Private>false</Private>
         </Reference>
 
         <!-- IL2CPP 連携・ランタイム関連 -->
         <Reference Include="Il2Cppmscorlib">
             <HintPath>$(GameDir)\BepInEx\interop\Il2Cppmscorlib.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="Il2CppInterop.Runtime">
             <HintPath>$(GameDir)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="Il2CppInterop.Common">
             <HintPath>$(GameDir)\BepInEx\core\Il2CppInterop.Common.dll</HintPath>
+            <Private>false</Private>
         </Reference>
 
         <!-- Unity / ゲーム本体 -->
         <Reference Include="UnityEngine">
-            <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Among Us\BepInEx\unity-libs\UnityEngine.dll</HintPath>
+            <HintPath>$(GameDir)\BepInEx\unity-libs\UnityEngine.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="UnityEngine.CoreModule">
             <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.CoreModule.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="UnityEngine.InputLegacyModule">
             <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.InputLegacyModule.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="UnityEngine.UIModule">
             <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.UIModule.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="UnityEngine.UI">
             <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <Reference Include="Assembly-CSharp">
             <HintPath>$(GameDir)\BepInEx\interop\Assembly-CSharp.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.Physics2DModule">
+            <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.Physics2DModule.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <!-- TextMeshPro 関連 -->
         <Reference Include="Unity.TextMeshPro">
             <HintPath>$(GameDir)\BepInEx\interop\Unity.TextMeshPro.dll</HintPath>
+            <Private>false</Private>
         </Reference>
         <!-- ネットワーク関連 -->
         <Reference Include="Hazel">
             <HintPath>$(GameDir)\BepInEx\interop\Hazel.dll</HintPath>
+            <Private>false</Private>
         </Reference>
     </ItemGroup>
 

@@ -30,6 +30,7 @@ public static class Role
                     case RoleTypes.Impostor:
                     case RoleTypes.Shapeshifter:
                     case RoleTypes.Phantom:
+                    case RoleTypes.Viper:
                         data.Team = 1;
                         break;
                 }

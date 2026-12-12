@@ -2,31 +2,36 @@
 using System.Linq;
 using Identity.Data;
 using Identity.Mode;
-using Identity.System;
 
-namespace Identity;
+namespace Identity.System;
 
 public static class Command
 {
     private static string _c = string.Empty;
 
-    public static void Send(ChatController instance, PlayerControl p, string t)
+    public static void Send(PlayerControl p, string t)
     {
-        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-        if (p == null || string.IsNullOrWhiteSpace(t)) return;
         _c = t;
-
-        if (_c.Contains("公開")) {
-            if (DestroyableSingleton<LobbyBehaviour>.Instance != null && !p.AmOwner) MessageList.ReplyMessage(p);
+        
+        if (Equal("/normal")) {
+            Data.Data.NormalRoom = true;
+            SendMessage.SendChat(p, "バニラモードに切り替えました", "バニラ向けのModの機能を無効化しました。\nホスト向けの機能は有効化されてます。");
+            Data.Data.Enable = false;
         } else if (Equal("/debug")) {
+            if (IsHost(p, null))
+            {
+                for (byte i = 0; i < 15; i++) Data.Data.Debug = !Data.Data.Debug;
+                SendMessage.SendChat(p, "", "デバッグモードを <b>" + (Data.Data.Debug ? "<color=#090>有効" : "<color=#F00>無効") + "</color></b> にしました。");
+            }
+        } else if (Equal("/debug 1")) {
             if (IsHost(p, null)) for (byte i = 0; i < 15; i++)
             {
                 SendMessage.SendChat($"全体チャットテスト{i}\n\nああああああああああ\nああああああああああ\nああああああああああ\nああああああああああ");
                 foreach (PlayerControl p2 in PlayerControl.AllPlayerControls) SendMessage.SendChat(p2, $"個人チャットテスト{i}", "ああああああああああ\nああああああああああ\nああああああああああ\nああああああああああ\nああああああああああ");
             }
-        } else if (Equal("/end") || Equal("/finish")) {
+        } else if (Equal("/finish")) {
             if (IsHost(p, true)) Main.ForceFinish();
-        } else if (Equal("/next")) {
+        } else if (Equal("/next") || Equal("/end")) {
             if (IsHost(p, true))
             {
                 var meetingHud = MeetingHud.Instance;
@@ -72,6 +77,9 @@ public static class Command
                     }
             }
             
+            if (_c.Contains("公開") && DestroyableSingleton<LobbyBehaviour>.Instance != null && !p.AmOwner) MessageList.ReplyMessage(p);
+            if (_c.Contains("ルール") || _c.Contains("ルル") || _c.Contains("るーる") || _c.Contains("るる")) MessageList.Rule(p);
+            
             if (!p.AmOwner && !Json.Load().TryGetValue(p.Puid, out _))
             {
                 Json.SetData(p, true);
@@ -102,7 +110,7 @@ public static class Command
             if (inGame.Value && ShipStatus.Instance == null) {
                 SendMessage.SendChat(p, "", "ゲーム内でのみ実行できます。");
                 return false;
-            } if (!inGame.Value && DestroyableSingleton<LobbyBehaviour>.Instance == null) {
+            } if (!inGame.Value && ShipStatus.Instance != null) {
                 SendMessage.SendChat(p, "", "ロビー内でのみ実行できます。");
                 return false;
             }

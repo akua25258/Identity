@@ -59,7 +59,7 @@ public static class Json
         if (pc == null) return;
 
         string puid = pc.Puid;
-        string name = pc.Data.PlayerName;
+        string name = pc.Data.name;
 
         var data = Load();
 

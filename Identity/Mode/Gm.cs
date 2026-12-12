@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Identity.data;
+﻿using System.Collections.Generic;
+using AmongUs.GameOptions;
 using Identity.Data;
 using Identity.System;
+using Random = System.Random;
 
 namespace Identity.Mode;
 
@@ -13,7 +12,10 @@ public static class Gm
     public static float Time;
     
     private static readonly Random Rdm = new();
-    public static HashSet<byte[]> Pairs = new();
+    
+    public static float BaseSpeed = 1.0f;
+    public static float BaseCrewVision = 1.0f;
+    public static float BaseImpVision = 1.0f;
     
     public static void SendModeMessage()
     {
@@ -22,20 +24,28 @@ public static class Gm
         string text = Mode switch
         {
             1 => $"勝利に貢献してポイントを獲得しよう。\n\n【上位ランキング】{Rank.Ranking()}",
-            2 => $"今回のペアはこちら...\n{Pair(false)}",
+            2 => $"今回のペアはこちら\n{Pairs.PairList(false)}",
             _ => string.Empty
         };
         
-        if (text != string.Empty) SendMessage.SendChat($"【{Mode}】\n" + text);
+        if (text != string.Empty) SendMessage.SendChat($"【{Data.Data.GamemodeClassic[Mode][0]}】\n" + text);
     }
 
     public static void Start()
     {
+        IGameOptions? opti = GameOptionsManager.Instance?.CurrentGameOptions;
+        if (opti == null) return;
+        
+        BaseSpeed = opti.GetFloat(FloatOptionNames.PlayerSpeedMod);
+        BaseCrewVision = opti.GetFloat(FloatOptionNames.CrewLightMod);
+        BaseImpVision = opti.GetFloat(FloatOptionNames.ImpostorLightMod);
+        
         Il2CppSystem.Collections.Generic.List<PlayerControl> pc = PlayerControl.AllPlayerControls;
         
-        if (Mode == 2)
-        {
-            Pairs.Clear();
+        if (Mode == 2) {
+            Data.Data.CanEnd = true;
+            Pairs.Pair.Clear();
+            Pairs.BreakHeart = 0;
             
             List<byte> activeIds = new();
             for (int i = 0; i < pc.Count; i++)
@@ -53,33 +63,11 @@ public static class Gm
             
             for (int i = 0; i < players.Length; i += 2)
             {
-                if (i + 1 < players.Length) Pairs.Add(new[] { players[i], players[i + 1] });
-                else Pairs.Add(new[] { players[i] });
+                if (i + 1 < players.Length) Pairs.Pair.Add(new[] { players[i], players[i + 1] });
+                else Pairs.Pair.Add(new[] { players[i] });
             }
-        }
-    }
-
-    public static string Pair(bool openRole) { return Pair(openRole, false); }
-    public static string Pair(bool openRole, bool hideCrewmate)
-    {
-        StringBuilder sb = new();
-
-        foreach (byte[] p in Pairs)
-        {
-            DataSystem? pd1 = Pd.GetData(p[0]);
-            DataSystem? pd2 = Pd.GetData(p[1]);
             
-            if (pd1 != null && pd2 != null && hideCrewmate && pd1.Role.Equals("クルー") && Pd.GetData(p[1]) != null && pd2.Role.Equals("クルー")) continue;
-            
-            string name1 = pd1?.Pc.Data.GetPlayerColorString() ?? "なし";
-            string role1 = openRole ? pd1?.Role ?? string.Empty : string.Empty;
-            if (!string.IsNullOrEmpty(role1)) role1 = "(" + role1 + ")";
-            string name2 = p.Length > 1 ? pd2?.Pc.Data.GetPlayerColorString() ?? "なし" : "なし";
-            string role2 = openRole ? pd2?.Role ?? string.Empty : string.Empty;
-            if (!string.IsNullOrEmpty(role2)) role2 = "(" + role2 + ")";
-            sb.Append("\n").Append(name1).Append(role1).Append(" & ").Append(name2).Append(role2);
-        }
-        
-        return sb.ToString();
+            if (Data.Data.Debug) BepInEx.Logging.Logger.CreateLogSource("Identity").LogWarning($"ペアリスト: {Pairs.PairList(false)}");
+        } else Data.Data.CanEnd = true;
     }
 }

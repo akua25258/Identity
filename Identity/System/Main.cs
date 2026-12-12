@@ -38,7 +38,7 @@ public static class Main
             if (survivor.Any()) foreach (string name in survivor) sb.Append($"\n・{name}");
             else sb.Append("\n全滅！生存者なし！");
         } else {
-            if (Gm.Mode == 2) sb.Append(Gm.Pair(true, true));
+            if (Gm.Mode == 2) sb.Append(Pairs.PairList(true, true));
             else foreach (DataSystem d in Pd.GetAllData()) if (!d.Role.Equals("クルー")) sb.Append($"\n{d.Pc.Data.GetPlayerColorString()}（{d.Role}）");
         }
         
@@ -102,7 +102,7 @@ public static class Main
 
     public static void ForceFinish()
     {
-        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+        if (!Data.Data.Enable || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
         if (GameManager.Instance == null) return;
         if (ShipStatus.Instance == null || !Data.Data.InGame)
         {
@@ -122,25 +122,30 @@ public static class Main
 
     public static void SendWelcome(PlayerControl p)
     {
-        Pd.AddData(p);
         byte id = p.PlayerId;
 
         if (Data.Data.AllPlayers.Contains(id))
         {
-            if (p.AmOwner) GameStartManagerUpdatePatch.StartDelayTimer();
+            if (p.AmOwner)
+            {
+                if (Data.Data.NormalRoom) MessageList.Result(p);
+                else GameStartManagerUpdatePatch.StartDelayTimer();
+            }
+
             Data.Data.AllPlayers.Remove(id);
             return;
         }
         
+        if (Data.Data.NormalRoom) return;
+        
         if (!p.AmOwner)
         {
-            if (!AmongUsClient.Instance.AmHost) return;
+            if (!Data.Data.Enable || !AmongUsClient.Instance.AmHost) return;
             var json = Json.Load();
             
             if (json.TryGetValue(p.Puid, out _)) MessageList.LobbyMessage(p);
             else {
                 MessageList.WarningMessage(p);
-                MessageList.ToS(p);
                 SendMessage.SendChat(PlayerControl.LocalPlayer, "新規ユーザーが参加", $"{p.Data.PlayerName} が参加しました。<br>規約に同意するまでゲームを開始できません。");
             }
             
@@ -155,8 +160,6 @@ public static class Main
         var hud = DestroyableSingleton<HudManager>.Instance;
         if (hud != null && hud.Chat != null)
         {
-            Data.Data.Enable = true;
-            Data.Data.CanJoin = true;
             ChatManagerHelper.EnableChat();
             string orig = p.Data.PlayerName;
             p.Data.PlayerName =
@@ -164,5 +167,45 @@ public static class Main
             hud.Chat.AddChat(p, "");
             p.Data.PlayerName = orig;
         }
+    }
+    
+    public static string GetTask(PlayerControl p, bool updateTask = false , bool noColor = false)
+    {
+        if (p.Data == null || p.Data.Tasks == null) return string.Empty;
+        DataSystem? d = Pd.GetDataName(p.Data.PlayerName);
+        if (d == null || d.Team == 1) return string.Empty;
+
+        var tasks = p.Data.Tasks;
+        int comp = 0;
+        int total;
+
+        if (updateTask) {
+            total = tasks.Count;
+            for (int i = 0; i < total; i++)
+            {
+                var taskInfo = tasks[i];
+                if (taskInfo == null) continue;
+                if (taskInfo.Complete) comp++;
+            }
+
+            if (total > 0)
+            {
+                d.Task = comp;
+                d.MaxTask = total;
+            }
+        } else {
+            comp = d.Task;
+            total = d.MaxTask;
+        }
+        
+        string color = noColor ? string.Empty : comp == total ? "<color=#0F0>" : "<color=#FF0>";
+        
+        return $"{color}({comp}/{total})" + (noColor ? string.Empty :"</color>");
+    }
+
+    public static bool IsAgree(string p)
+    {
+        bool boolean = !string.IsNullOrEmpty(p) && Json.Puid().Contains(p);
+        return boolean;
     }
 }
