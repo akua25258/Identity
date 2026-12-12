@@ -15,3 +15,21 @@
 /contentModel.xml
 /projectSettingsUpdater.xml
 /.idea.Identity.iml
+
+# Visual Studio / .NET / C#
+bin/
+obj/
+*.user
+*.suo
+
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+
+# 参照用DLL（必要に応じて個別に調整）
+Libs/*.dll
