@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using Identity.Data;
 using Identity.Mode;
 
 namespace Identity.System;
@@ -14,14 +13,18 @@ public static class Command
         _c = t;
         
         if (Equal("/normal")) {
+            SendMessage.SendChat("バニラ向けのModの機能を無効化しました。");
             Data.Data.NormalRoom = true;
-            SendMessage.SendChat(p, "バニラモードに切り替えました", "バニラ向けのModの機能を無効化しました。\nホスト向けの機能は有効化されてます。");
+            SendMessage.SendChat(p, "ノーマルモードに切り替えました", "バニラ向けのModの機能を無効化しました。\n導入者向けの機能は有効化されてます。");
             Data.Data.Enable = false;
+        } else if (Equal("/ac")) {
+            if (Main.Ac != null) SendMessage.SendChat(p, "アンチチートは既に有効化されてます。");
+            else Main.Ac = new();
         } else if (Equal("/debug")) {
             if (IsHost(p, null))
             {
                 for (byte i = 0; i < 15; i++) Data.Data.Debug = !Data.Data.Debug;
-                SendMessage.SendChat(p, "", "デバッグモードを <b>" + (Data.Data.Debug ? "<color=#090>有効" : "<color=#F00>無効") + "</color></b> にしました。");
+                SendMessage.SendChat(p, "デバッグモードを <b>" + (Data.Data.Debug ? "<color=#090>有効" : "<color=#F00>無効") + "</color></b> にしました。");
             }
         } else if (Equal("/debug 1")) {
             if (IsHost(p, null)) for (byte i = 0; i < 15; i++)
@@ -36,11 +39,11 @@ public static class Command
             {
                 var meetingHud = MeetingHud.Instance;
                 if (meetingHud != null) meetingHud.ForceSkipAll();
-                else SendMessage.SendChat(p, "", "会議中でのみ実行できます。");
+                else SendMessage.SendChat(p, "会議中でのみ実行できます。");
             }
         } else if (Equal("/") || Equal("/help")) {
             string result = "/" + string.Join("\n/", Data.Data.Commands.Select(row => string.Join(" : ", row)));
-            SendMessage.SendChat(p, "", result);
+            SendMessage.SendChat(p, result);
         } else if (Equal("/v") || Equal("/update")) {
             SendMessage.SendChat(p, "アップデート情報", Data.Data.UpdateLogs);
         } else if (Equal("/g") || Equal("/gamemode")) {
@@ -80,12 +83,11 @@ public static class Command
             if (_c.Contains("公開") && DestroyableSingleton<LobbyBehaviour>.Instance != null && !p.AmOwner) MessageList.ReplyMessage(p);
             if (_c.Contains("ルール") || _c.Contains("ルル") || _c.Contains("るーる") || _c.Contains("るる")) MessageList.Rule(p);
             
-            if (!p.AmOwner && !Json.Load().TryGetValue(p.Puid, out _))
-            {
-                Json.SetData(p, true);
-                MessageList.AgreeMessage(p);
-                SendMessage.SendChat(PlayerControl.LocalPlayer, "利用規約の同意を確認", $"{p.Data.PlayerName} が同意しました。");
-            }
+            // if (!p.AmOwner && !Json.Load().TryGetValue(p.Puid, out _))
+            // {
+            //     MessageList.AgreeMessage(p);
+            //     SendMessage.SendChat(PlayerControl.LocalPlayer, "利用規約の同意を確認", $"{p.Data.PlayerName} が同意しました。");
+            // }
             
             if (p.AmOwner) SendMessage.TimeSet(_c.Trim());
         }
@@ -101,17 +103,17 @@ public static class Command
     {
         if (!p.AmOwner)
         {
-            SendMessage.SendChat(p, "", "ホスト限定のコマンドです。");
+            SendMessage.SendChat(p, "ホスト限定のコマンドです。");
             return false;
         }
 
         if (inGame != null)
         {
             if (inGame.Value && ShipStatus.Instance == null) {
-                SendMessage.SendChat(p, "", "ゲーム内でのみ実行できます。");
+                SendMessage.SendChat(p, "ゲーム内でのみ実行できます。");
                 return false;
             } if (!inGame.Value && ShipStatus.Instance != null) {
-                SendMessage.SendChat(p, "", "ロビー内でのみ実行できます。");
+                SendMessage.SendChat(p, "ロビー内でのみ実行できます。");
                 return false;
             }
         }

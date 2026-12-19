@@ -16,7 +16,8 @@ public static class SendMessage
         Queue1.Enqueue(t);
         if (Ql() == 1 && _q <= 0) Send();
     }
-    
+
+    public static void SendChat(PlayerControl pc, string t) => SendChat(pc, "", t);
     public static void SendChat(PlayerControl pc, string t1, string t2)
     {
         PlayerControl host = PlayerControl.LocalPlayer;

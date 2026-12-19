@@ -66,6 +66,10 @@
             <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.Physics2DModule.dll</HintPath>
             <Private>false</Private>
         </Reference>
+        <Reference Include="UnityEngine.IMGUIModule">
+            <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.IMGUIModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
         <!-- TextMeshPro 関連 -->
         <Reference Include="Unity.TextMeshPro">
             <HintPath>$(GameDir)\BepInEx\interop\Unity.TextMeshPro.dll</HintPath>

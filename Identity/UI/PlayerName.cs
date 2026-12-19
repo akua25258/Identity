@@ -1,10 +1,9 @@
-﻿using AmongUs.GameOptions;
-using Identity.data;
+﻿using Identity.data;
 using Identity.Mode;
 using Identity.System;
 using TMPro;
 
-namespace Identity.Other;
+namespace Identity.UI;
 
 public static class PlayerName
 {
@@ -32,11 +31,10 @@ public static class PlayerName
         DataSystem? pd1 = Pd.GetDataName(PlayerControl.LocalPlayer.Data.PlayerName);
         DataSystem? pd2 = Pd.GetDataName(p.Data.PlayerName);
         
-        bool dataOpen = pd1 != null && pd1.Status != 1 
-                        || pd1 == pd2
-                        || isHaS && PlayerControl.LocalPlayer.Data.Role.Role != RoleTypes.Impostor;
+        bool dataOpen = pd1 != null && pd1.Status != 1 || pd1 == pd2;
+                        // || isHaS && PlayerControl.LocalPlayer.Data.Role.Role != RoleTypes.Impostor;
 
-        if (isHaS && dataOpen)
+        if (isHaS || pd1 != null && pd1.Status != 1)
         {
             if (!text.gameObject.activeSelf) text.gameObject.SetActive(true);
             if (!text.enabled) text.enabled = true;
@@ -51,7 +49,7 @@ public static class PlayerName
             if (pd2 != null) status = GetRole(p, true);
             else status = "<size=2>" + (p.OwnerId == AmongUsClient.Instance.HostId ? "<color=#FF0>★ホスト★" :
                 p.AmOwner || !Data.Data.Enable ? string.Empty :
-                Main.IsAgree(p.Puid) ? "<color=#55F>MOD利用者" : "<color=#F00>未同意") + "</size>";
+                "<color=#55F>参加者</size>");
         }
 
         string level = ShipStatus.Instance != null ? string.Empty : $"<color=#FF0>({p.Data.PlayerLevel})</color>";

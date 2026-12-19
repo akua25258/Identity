@@ -34,7 +34,7 @@ public static class Json
             File.WriteAllText(FilePath, json);
             BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"Json形式のデータを保存しました: {FilePath}");
         }
-        catch (Exception ex) { BepInEx.Logging.Logger.CreateLogSource("Identity").LogError($"Jsonの保存に失敗しました: {ex.Message}"); }
+        catch (Exception ex) { LogI.Error($"Jsonの保存に失敗しました: {ex.Message}"); }
     }
 
     public static Dictionary<string, Apd> Load()
@@ -48,13 +48,12 @@ public static class Json
                 if (data != null) return data;
             }
         }
-        catch (Exception ex) { BepInEx.Logging.Logger.CreateLogSource("Identity").LogError($"Jsonの読み込みに失敗しました: {ex.Message}"); }
+        catch (Exception ex) { LogI.Error($"Jsonの読み込みに失敗しました: {ex.Message}"); }
 
         return new Dictionary<string, Apd>();
     }
 
-    public static void SetData(PlayerControl pc) => SetData(pc, false);
-    public static void SetData(PlayerControl pc, bool newCreateUser)
+    public static void SetData(PlayerControl pc, bool newCreateUser = false)
     {
         if (pc == null) return;
 
@@ -65,6 +64,7 @@ public static class Json
 
         if (data.TryGetValue(puid, out var d)) d.PlayerName = name;
         else {
+            if (!newCreateUser) return;
             d = new Apd();
             {
                 d.Puid = puid;

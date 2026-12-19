@@ -3,8 +3,8 @@ using AmongUs.GameOptions;
 using Identity.data;
 using Identity.Data;
 using Identity.Mode;
-using Identity.Other;
 using Identity.System;
+using Identity.UI;
 using InnerNet;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,31 +16,17 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using TMPro;
 
-public static class ChatManagerHelper
-{
-    public static void EnableChat()
-    {
-        var hud = DestroyableSingleton<HudManager>.Instance;
-        if (hud != null && hud.Chat != null)
-        {
-            hud.Chat.gameObject.SetActive(true);
-            hud.Chat.SetVisible(true);
-        }
-    }
-}
-
 [BepInPlugin(Data.Data.Guid, Data.Data.Name, Data.Data.Version)]
 [BepInProcess("Among Us.exe")]
 public class Identity : BasePlugin
 {
     private Harmony? _harmony;
     public static Identity? Instance { get; private set; }
-    public static TextMeshProUGUI? WatermarkText { get; private set; }
 
     public override void Load()
     {
         Instance = this;
-        Log.LogInfo($"成功。{Data.Data.Name} MODを起動しました。");
+        BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"成功。{Data.Data.Name} MODを起動しました。");
 
         _harmony = new Harmony(Data.Data.Guid);
         _harmony.PatchAll();
@@ -52,24 +38,28 @@ public class Identity : BasePlugin
     public static class ExitGameResetPatch
     {
         public static void Postfix()
-        {
+        { 
+            // Overlay.DestroyOverlay();
             Data.Data.Debug = false;
+            Main.Ac = null;
             Data.Data.InGame = false;
             Data.Data.Enable = false;
             Data.Data.NormalRoom = false;
             Data.Data.AllPlayers.Clear();
             Pd.GetAllData().Clear();
             SendMessage.Clear();
+            Gm.Mode = 0;
             Data.Data.Day = 0;
             GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
             Data.Data.Result = null;
             Data.Data.ResultText = null;
+            Data.Data.ResultList = null;
         }
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        Log.LogInfo($"シーンが切り替わりました: {scene.name}");
+        BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"シーンが切り替わりました: {scene.name}");
         if (scene.name == "MainMenu" || scene.name == "OnlineGame" || scene.name.Contains("Game"))
         {
         }
@@ -81,6 +71,7 @@ public class Identity : BasePlugin
         public static void Postfix(AmongUsClient __instance)
         {
             ModManager.Instance.ShowModStamp();
+            Overlay.EnsureCreated();
             GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
         }
     }
@@ -93,13 +84,11 @@ public static class PlayerSetNameChatPatch
     {
         if (__instance == null || AmongUsClient.Instance == null) return;
         if (DestroyableSingleton<LobbyBehaviour>.Instance == null) return;
-        if (Pd.GetData(__instance.PlayerId) == null && Data.Data.AllPlayers.Contains(__instance.PlayerId)) return;
+        if (Pd.GetData(__instance.PlayerId) == null && Data.Data.AllPlayers.Contains(__instance.Puid)) return;
         Main.SendWelcome(__instance);
         
         if (!__instance.AmOwner) return;
         Data.Data.CanJoin = true;
-        Data.Data.KickNonAgree = false;
-        Json.SetData(__instance, true);
         
         if (!AmongUsClient.Instance.AmHost)
         {
@@ -132,7 +121,7 @@ public static class MurderPlayerPatch
         byte id = target.PlayerId;
         DataSystem? v = Pd.GetData(id);
         
-        if (v != null) v.Status = 2;
+        if (v is { Status: 1 }) v.Status = 2;
 
         if (!Data.Data.Enable || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
         Pairs.PairDebuff(id);
@@ -145,7 +134,7 @@ public static class OnMeeting
     public static void Postfix(MeetingHud __instance)
     {
         Data.Data.Day++;
-        BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"会議フェーズ Day {Data.Data.Day}");
+        // Data.Data.Log.LogInfo($"会議フェーズ Day {Data.Data.Day}");
         if (Data.Data.Day == 1) Gm.SendModeMessage();
     }
 }
@@ -170,14 +159,16 @@ public static class IntroCutsceneEndPatch
 {
     public static void Postfix()
     {
+        Main.Ac?.Clear();
         Data.Data.Day = 0;
         Data.Data.IsForceEnded = false;
         Data.Data.AllPlayers.Clear();
         Pd.GetAllData().Clear();
         foreach (PlayerControl p in PlayerControl.AllPlayerControls)
         {
+            Json.SetData(p, true);
             Pd.AddData(p);
-            Data.Data.AllPlayers.Add(p.PlayerId);
+            Data.Data.AllPlayers.Add(p.Puid);
         }
         Role.UpdateRole();
         if (Data.Data.Enable) Gm.Start();
@@ -219,50 +210,44 @@ public static class GameStartManagerUpdatePatch
 
     public static void Postfix(GameStartManager __instance)
     {
-        if (!Data.Data.Enable || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || __instance.StartButton == null) return;
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || __instance.StartButton == null) return;
 
         timer -= Time.deltaTime;
         string time = TimeSpan.FromSeconds(timer).ToString(@"mm\:ss");
         
+        if (Data.Data.Wait > 0) Data.Data.Wait -= Time.deltaTime;
+        
+        int player = PlayerControl.AllPlayerControls.Count;
+        bool canStart = Data.Data.Enable && Data.Data.Wait <= 0 || !Data.Data.Enable && player >= 4;
+        
+        __instance.StartButton.gameObject.SetActive(true);
+        var textComponent = __instance.StartButton.GetComponentInChildren<TextMeshPro>(true);
+        __instance.StartButton.enabled = canStart;
+        __instance.StartButton.SetButtonEnableState(canStart);
+        if (textComponent != null)
+        {
+            if (!Data.Data.Enable) textComponent.text = "ノーマルモード";
+            else if (canStart)
+            {
+                if (Input.GetKey(KeyCode.LeftShift)) textComponent.text = $"<color=#990>今すぐスタート</color> ({time})";
+                else if (Data.Data.Debug) textComponent.text = $"<color=#090>デバッグモード有効</color> ({time})";
+                else textComponent.text = player >= 4 ? $"ゲームを開始 ({time})" : $"残り{4 - player}人 ({time})";
+            }
+            else textComponent.text = $"<color=#F00>{(int) Data.Data.Wait + 1} 秒間は制限されます</color> ({time})";
+        }
+
+        if (!Data.Data.Enable) return;
+        
         if (timer <= 0f) GameStartManager.Instance.BeginGame();
         else if (timer <= 120f) {
-            time = "<color=#CC0>" + time + "</color>";
             if (Data.Data.CanJoin)
             {
                 Data.Data.CanJoin = false;
                 SendMessage.SendChat("部屋解散まで残り2分になったため、\n新規プレイヤーの入室を禁止にしました。");
             }
         }
-
-        int player = 0;
-        string noAgree = string.Empty;
-        foreach (PlayerControl pc in PlayerControl.AllPlayerControls)
-        {
-            player++;
-            if (pc.AmOwner) continue;
-            if (Main.IsAgree(pc.Puid)) continue;
-            if (noAgree != string.Empty) noAgree += " | ";
-            noAgree += pc.Data.PlayerName;
-        }
-        
-        __instance.StartButton.gameObject.SetActive(true);
-        var textComponent = __instance.StartButton.GetComponentInChildren<TextMeshPro>(true);
-        __instance.StartButton.enabled = noAgree == string.Empty;
-        __instance.StartButton.SetButtonEnableState(noAgree == string.Empty);
-        if (textComponent != null)
-        {
-            if (noAgree == string.Empty)
-            {
-                if (Input.GetKey(KeyCode.LeftShift)) textComponent.text = $"<color=#990>今すぐスタート</color> ({time})";
-                else if (Data.Data.Debug) textComponent.text = $"<color=#090>デバッグモード有効</color> ({time})";
-                else textComponent.text = player >= 4 ? $"ゲームを開始 ({time})" : $"残り{4 - player}人 ({time})";
-            }
-            else textComponent.text = $"<color=#F00>{noAgree} の同意待ち</color> ({time})";
-            // textComponent.ForceMeshUpdate();
-        }
         
         if (!_isWaiting) return;
-
         _delayTimer -= Time.deltaTime;
         if (_delayTimer <= 0)
         {
@@ -285,8 +270,13 @@ public static class PreSpawnKickPatch
     {
         if (!Data.Data.Enable || __instance == null || !AmongUsClient.Instance.AmHost) return;
         if (data == null || data.Id == __instance.ClientId) return;
-
-        if (!Data.Data.CanJoin || Data.Data.KickNonAgree && !Main.IsAgree(data.ProductUserId)) AmongUsClient.Instance.KickPlayer(data.Id, false);
+        if (!Data.Data.CanJoin || Data.Data.BanPlayers.Contains(data.ProductUserId))
+        {
+            AmongUsClient.Instance.KickPlayer(data.Id, false);
+            return;
+        }
+        
+        if (!Data.Data.AllPlayers.Contains(data.ProductUserId)) Data.Data.Wait = 20f;
     }
 }
 
@@ -321,7 +311,7 @@ public static class PlayerExiledPatch
         
         DataSystem? pd = Pd.GetData(id);
         if (pd == null) return;
-        pd.Status = 3;
+        if (pd.Status == 1) pd.Status = 3;
     }
 }
 
@@ -330,26 +320,26 @@ public static class OnPlayerLeftPatch
 {
     public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData? data, [HarmonyArgument(1)] DisconnectReasons reason)
     {
-        if (!Data.Data.Enable || data == null || data.Character == null) return;
-        PlayerControl leftPlayer = data.Character;
-
-        if (!Json.Load().TryGetValue(leftPlayer.Puid, out _)) Data.Data.BanPlayers.Add(leftPlayer.Puid);
-
-        byte id = leftPlayer.PlayerId;
+        if (data == null || data.Character == null) return;
         
+        PlayerControl leftPlayer = data.Character;
+        byte id = leftPlayer.PlayerId;
         DataSystem? pd = Pd.GetData(id);
         if (pd == null) return;
         if (pd.Status == 1) pd.Status = 4;
         
+        if (!Data.Data.Enable) return;
+
+        if (!Json.Load().TryGetValue(leftPlayer.Puid, out _)) Data.Data.BanPlayers.Add(leftPlayer.Puid);
         Pairs.PairDebuff(id);
     }
 }
 
-[HarmonyPatch(typeof(HudManager), nameof(HudManager.Start))]
-public static class HudStartPatch
-{
-    // public static void Postfix(HudManager __instance) => Ui.Create(__instance);
-}
+// [HarmonyPatch(typeof(HudManager), nameof(HudManager.Start))]
+// public static class HudStartPatch
+// {
+//     public static void Postfix(HudManager __instance) => Overlay.EnsureCreated();
+// }
 
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
 public static class ForceEndInputPatch
@@ -357,7 +347,9 @@ public static class ForceEndInputPatch
     public static void Postfix(HudManager __instance)
     {
         if (AmongUsClient.Instance == null) return;
-        // Ui.Update();
+
+        Task.Set(__instance);
+
         if (!Data.Data.Enable || !AmongUsClient.Instance.AmHost) return;
         if (Data.Data.Enable)
         {
@@ -372,7 +364,7 @@ public static class ForceEndInputPatch
         {
             DataSystem? d = Pd.GetData(PlayerControl.LocalPlayer.PlayerId);
             if (d == null) return;
-            d.Status = d.Status == 1 ? (byte) 0 : (byte) 1;
+            d.Status = d.Status == 1 ? (byte)0 : (byte)1;
             return;
         }
 
@@ -382,14 +374,20 @@ public static class ForceEndInputPatch
             Main.ForceFinish();
         }
     }
-    
-    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
-    public static class LocalNamePlatePatch
+}
+
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+public static class LocalNamePlatePatch
+{
+    public static void Postfix(PlayerControl __instance)
     {
-        public static void Postfix(PlayerControl __instance)
-        {
-            if (__instance == null || __instance.Data == null || __instance.Data.Disconnected) return;
-            PlayerName.SetTaskTurn(__instance);
-        }
+        if (__instance == null || __instance.Data == null || __instance.Data.Disconnected) return;
+        PlayerName.SetTaskTurn(__instance);
+        
+        if (!__instance.AmOwner) return;
+        if (__instance == null) return;
+        
+        var collider = __instance.GetComponent<Collider2D>();
+        if (collider != null) collider.enabled = !(ShipStatus.Instance == null && Input.GetKey(KeyCode.LeftControl));
     }
 }

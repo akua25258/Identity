@@ -4,12 +4,12 @@ namespace Identity.Data;
 
 public static class Data
 {
-    public const string UpdateLogs = "・参加同意せず退室した後、再参加したときにキックできてなかった問題を修正。\n\n・ホスト用の便利機能を実装。\n・ゲームモード「ペアーズ」を実装。";
-    
     // プラグイン情報と仮データたち
     public const string Guid = "org.akua25258.amongus.identity";
     public const string Name = "Identity";
-    public const string Version = "0.3.1";
+    public const string Version = "0.4.1";
+    
+    public const string UpdateLogs = "・ゲームモード「ペアーズ」を実装。";
 
     public static readonly string[][] Commands = [
         ["v", "アップデート情報を表示します。"],
@@ -36,11 +36,12 @@ public static class Data
     public static bool InGame;
     public static bool CanEnd = true;
     public static bool CanJoin;
-    public static bool KickNonAgree;
-    public static readonly HashSet<byte> AllPlayers = new();
+    public static float Wait;
+    public static readonly HashSet<string> AllPlayers = new();
     public static readonly HashSet<string> BanPlayers = new();
     public static short Day;
     public static bool IsForceEnded;
     public static EndGameResult? Result;
     public static string? ResultText;
+    public static string? ResultList;
 }

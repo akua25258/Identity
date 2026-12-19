@@ -30,6 +30,7 @@ public class DataSystem(PlayerControl p)
 {
     public readonly PlayerControl Pc = p;
     public readonly string Name = p.Data.PlayerName;
+    public readonly string Color = p.Data.GetPlayerColorString();
     
     public byte Team = byte.MinValue;
     public string Role = string.Empty;
