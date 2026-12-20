@@ -71,8 +71,9 @@ Innerslothが推奨していない行為のため、
 1. 最新のリリースからdllファイルをダウンロードしてください<br>
 2. BepinExをAmongUsフォルダ内に配置してください<br>
 3. AmongUs.exeを起動してMod環境を構築してください<br>
-4. BepinExのpluginフォルダにdllファイルを配置してください<br>
-5. AmongUs.exeを起動すると導入完了です<br>
+4. AmongUsを閉じてください。<br>
+5. BepinExのpluginフォルダにdllファイルを配置してください<br>
+6. AmongUs.exeを起動すると導入完了です<br>
 </details>
 <details>
 <summary>📱スマホ版（Androidのみ）</summary>
