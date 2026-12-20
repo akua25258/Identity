@@ -63,22 +63,23 @@ Innerslothが推奨していない行為のため、
 - ホスト側のメッセージ送信にレート制限を設定
 - 予定: 名前の表示を変える機能は生存中は近くのプレイヤーにのみ限定する
 
-# 導入方法
+# 📥導入方法
 <details>
 <summary>🖥️PC版（Steam/Epic）</summary>
 既にMod環境がある方は3から読んでください。
 
-1. BepinExをAmongUsフォルダ内に配置してください<br>
-2. AmongUs.exeを起動してMod環境を構築してください<br>
-3. BepinExのpluginフォルダにModを配置してください<br>
-4. AmongUs.exeを起動すると導入完了です<br>
+1. 最新のリリースからdllファイルをダウンロードしてください<br>
+2. BepinExをAmongUsフォルダ内に配置してください<br>
+3. AmongUs.exeを起動してMod環境を構築してください<br>
+4. BepinExのpluginフォルダにdllファイルを配置してください<br>
+5. AmongUs.exeを起動すると導入完了です<br>
 </details>
 <details>
 <summary>📱スマホ版（Androidのみ）</summary>
 導入方法が確定したら編集します。
 </details>
 
-# Disclaimer / 免責事項
+# 📌Disclaimer / 免責事項
 ```
 [JP] このMODはAmong UsまたはInnersloth LLCとは一切関係がなく、
 その内容はInnersloth LLCによって承認または後援されているものではありません。
