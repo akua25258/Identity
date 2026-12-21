@@ -7,9 +7,9 @@ public static class Data
     // プラグイン情報と仮データたち
     public const string Guid = "org.akua25258.amongus.identity";
     public const string Name = "Identity";
-    public const string Version = "0.4.1";
+    public const string Version = "0.4.2";
     
-    public const string UpdateLogs = "・ゲームモード「ペアーズ」を実装。";
+    public const string UpdateLogs = "・ゲームモード「ペアーズ」を実装。\n・導入者限定で役職メモ機能を実装。";
 
     public static readonly string[][] Commands = [
         ["v", "アップデート情報を表示します。"],

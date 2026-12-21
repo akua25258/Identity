@@ -18,16 +18,15 @@ public static class Command
             SendMessage.SendChat(p, "ノーマルモードに切り替えました", "バニラ向けのModの機能を無効化しました。\n導入者向けの機能は有効化されてます。");
             Data.Data.Enable = false;
         } else if (Equal("/ac")) {
+            if (!IsHost(p)) return;
             if (Main.Ac != null) SendMessage.SendChat(p, "アンチチートは既に有効化されてます。");
             else Main.Ac = new();
         } else if (Equal("/debug")) {
-            if (IsHost(p, null))
-            {
-                for (byte i = 0; i < 15; i++) Data.Data.Debug = !Data.Data.Debug;
-                SendMessage.SendChat(p, "デバッグモードを <b>" + (Data.Data.Debug ? "<color=#090>有効" : "<color=#F00>無効") + "</color></b> にしました。");
-            }
+            if (!IsHost(p, false)) return;
+            for (byte i = 0; i < 15; i++) Data.Data.Debug = !Data.Data.Debug;
+            SendMessage.SendChat(p, "デバッグモードを <b>" + (Data.Data.Debug ? "<color=#090>有効" : "<color=#F00>無効") + "</color></b> にしました。");
         } else if (Equal("/debug 1")) {
-            if (IsHost(p, null)) for (byte i = 0; i < 15; i++)
+            if (IsHost(p)) for (byte i = 0; i < 15; i++)
             {
                 SendMessage.SendChat($"全体チャットテスト{i}\n\nああああああああああ\nああああああああああ\nああああああああああ\nああああああああああ");
                 foreach (PlayerControl p2 in PlayerControl.AllPlayerControls) SendMessage.SendChat(p2, $"個人チャットテスト{i}", "ああああああああああ\nああああああああああ\nああああああああああ\nああああああああああ\nああああああああああ");
@@ -58,7 +57,7 @@ public static class Command
         } else if (Equal("/r") || Equal("/result")) {
             MessageList.Result(p);
         } else if (Equal("/reset")) {
-            if (!IsHost(p, null)) return;
+            if (!IsHost(p)) return;
             Data.Data.BanPlayers.Clear();
             MessageList.SendResetMessage(p);
         } else {
@@ -99,7 +98,7 @@ public static class Command
         return false;
     }
 
-    private static bool IsHost(PlayerControl p, bool? inGame)
+    private static bool IsHost(PlayerControl p, bool? inGame = null)
     {
         if (!p.AmOwner)
         {

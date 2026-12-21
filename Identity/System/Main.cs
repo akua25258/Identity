@@ -17,12 +17,12 @@ public static class Main
     {
         return status switch
         {
-            0 => "その他",
+            0 => "不明",
             1 => "生存",
             2 => "キル",
             3 => "追放",
             4 => "退室",
-            _ => "エラー"
+            _ => "？？"
         };
     }
     

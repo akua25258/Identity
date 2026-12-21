@@ -28,13 +28,11 @@ public static class Json
     
     public static void Save(Dictionary<string, Apd> playerDataDict)
     {
-        try
-        {
+        try {
             string json = JsonSerializer.Serialize(playerDataDict, Options);
             File.WriteAllText(FilePath, json);
             BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"Json形式のデータを保存しました: {FilePath}");
-        }
-        catch (Exception ex) { LogI.Error($"Jsonの保存に失敗しました: {ex.Message}"); }
+        } catch (Exception ex) { LogI.Error($"Jsonの保存に失敗しました: {ex.Message}"); }
     }
 
     public static Dictionary<string, Apd> Load()
@@ -56,8 +54,8 @@ public static class Json
     public static void SetData(PlayerControl pc, bool newCreateUser = false)
     {
         if (pc == null) return;
-
         string puid = pc.Puid;
+        if (puid.IsNullOrWhiteSpace()) return;
         string name = pc.Data.name;
 
         var data = Load();

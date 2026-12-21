@@ -3,6 +3,7 @@ using AmongUs.GameOptions;
 using Identity.data;
 using Identity.Data;
 using Identity.Mode;
+using Identity.Other;
 using Identity.System;
 using Identity.UI;
 using InnerNet;
@@ -33,29 +34,6 @@ public class Identity : BasePlugin
 
         SceneManager.add_sceneLoaded((UnityEngine.Events.UnityAction<Scene, LoadSceneMode>)OnSceneLoaded);
     }
-    
-    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.ExitGame))]
-    public static class ExitGameResetPatch
-    {
-        public static void Postfix()
-        { 
-            // Overlay.DestroyOverlay();
-            Data.Data.Debug = false;
-            Main.Ac = null;
-            Data.Data.InGame = false;
-            Data.Data.Enable = false;
-            Data.Data.NormalRoom = false;
-            Data.Data.AllPlayers.Clear();
-            Pd.GetAllData().Clear();
-            SendMessage.Clear();
-            Gm.Mode = 0;
-            Data.Data.Day = 0;
-            GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
-            Data.Data.Result = null;
-            Data.Data.ResultText = null;
-            Data.Data.ResultList = null;
-        }
-    }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -64,16 +42,39 @@ public class Identity : BasePlugin
         {
         }
     }
+}
 
-    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.Awake))]
-    public static class AmongUsClientAwakePatch
+[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.Awake))]
+public static class AmongUsClientAwakePatch
+{
+    public static void Postfix(AmongUsClient __instance)
     {
-        public static void Postfix(AmongUsClient __instance)
-        {
-            ModManager.Instance.ShowModStamp();
-            Overlay.EnsureCreated();
-            GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
-        }
+        ModManager.Instance.ShowModStamp();
+        Overlay.EnsureCreated();
+        GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
+    }
+}
+
+[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.ExitGame))]
+public static class ExitGameResetPatch
+{
+    public static void Postfix()
+    { 
+        // Overlay.DestroyOverlay();
+        Data.Data.Debug = false;
+        Main.Ac = null;
+        Data.Data.InGame = false;
+        Data.Data.Enable = false;
+        Data.Data.NormalRoom = false;
+        Data.Data.AllPlayers.Clear();
+        Pd.GetAllData().Clear();
+        SendMessage.Clear();
+        Gm.Mode = 0;
+        Data.Data.Day = 0;
+        GameStartManagerUpdatePatch.timer = Data.Data.LobbyTimer;
+        Data.Data.Result = null;
+        Data.Data.ResultText = null;
+        Data.Data.ResultList = null;
     }
 }
 
@@ -140,18 +141,39 @@ public static class OnMeeting
 }
 
 [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
-public static class MeetingHudNamePatch
+public static class MeetingHudPatch
 {
     public static void Postfix(MeetingHud __instance)
     {
         if (__instance == null || __instance.playerStates == null) return;
-
+        var cam = Camera.main;
+        if (cam == null) return;
+        Vector2 mousePos = cam.ScreenToWorldPoint(Input.mousePosition);
+        
+        Memo.Update();
+        bool boolean = false;
+        
         foreach (var d in __instance.playerStates)
         {
             if (d == null || d.NameText == null) continue;
             PlayerName.SetMeetingTurn(d);
+            
+            var pos = d.GetComponent<Collider2D>() ?? d.GetComponentInChildren<Collider2D>();
+            if (!boolean && pos != null && pos.OverlapPoint(mousePos))
+            {
+                Memo.Select = d.PlayerId.Value;
+                boolean = true;
+            }
         }
+
+        if (!boolean) Memo.Select = null;
     }
+}
+
+[HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.OnDestroy))]
+public static class MeetingHudClosePatch
+{
+    public static void Postfix() => Memo.Select = null;
 }
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
@@ -362,6 +384,15 @@ public static class ForceEndInputPatch
 
         if (Data.Data.Debug && !leftShift && Input.GetKeyDown(KeyCode.RightShift))
         {
+            var ship = ShipStatus.Instance;
+            if (ship != null && Sabotage.GetAmount(SystemTypes.Comms, out byte amo))
+            {
+                BepInEx.Logging.Logger.CreateLogSource("Identity").LogWarning("DEBUG: サボタージュ発動");
+                ship.RpcUpdateSystem(SystemTypes.Comms, amo);
+            }
+            
+            Main.Ac?.Add(-256);
+
             DataSystem? d = Pd.GetData(PlayerControl.LocalPlayer.PlayerId);
             if (d == null) return;
             d.Status = d.Status == 1 ? (byte)0 : (byte)1;
@@ -389,5 +420,32 @@ public static class LocalNamePlatePatch
         
         var collider = __instance.GetComponent<Collider2D>();
         if (collider != null) collider.enabled = !(ShipStatus.Instance == null && Input.GetKey(KeyCode.LeftControl));
+    }
+}
+
+[HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.RpcUpdateSystem))]
+public static class ShipStatusRpcUpdateSystemPatch
+{
+    public static void Postfix(ShipStatus __instance, SystemTypes systemType, byte amount)
+    {
+        if (__instance == null) return;
+        if (!Sabotage.GetTypes.Equals(systemType)) return;
+        GameModes mode = GameOptionsManager.Instance.CurrentGameOptions.GameMode;
+
+        if (AmongUsClient.Instance.AmHost && Sabotage.GetAmount(systemType, out byte amo))
+        {
+            int index = Array.IndexOf(Sabotage.GetTypes, systemType);
+            Sabotage.IsActive[index] = !Sabotage.IsActive[index];
+            
+            if (Data.Data.Debug || mode is GameModes.HideNSeek or GameModes.SeekFools)
+            {
+                if (!Sabotage.IsActive[index]) return;
+                __instance.RpcUpdateSystem(systemType, amo);
+                Main.Ac?.Add(0, systemType.ToString());
+            } else {
+                string status = Sabotage.IsActive[index] ? "【有効】" : "【無効】";
+                BepInEx.Logging.Logger.CreateLogSource("Identity").LogInfo($"{status}{systemType}: {amount}");
+            }
+        }
     }
 }

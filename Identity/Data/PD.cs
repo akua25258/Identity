@@ -32,12 +32,13 @@ public class DataSystem(PlayerControl p)
     public readonly string Name = p.Data.PlayerName;
     public readonly string Color = p.Data.GetPlayerColorString();
     
+    public byte Status = 1; // 0: その他, 1: 生存, 2: 殺害 3: 追放, 4: 退室
     public byte Team = byte.MinValue;
     public string Role = string.Empty;
-
     public int Task;
     public int MaxTask;
-    public int Point;
+    
+    public int Memo = -1;
+    public int Point; // ミニゲームで使う予定
 
-    public byte Status = 1; // 0: その他, 1: 生存, 2: 殺害 3: 追放, 4: 退室
 }

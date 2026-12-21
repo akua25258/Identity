@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Identity.System;
 using Il2CppInterop.Runtime.Injection;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace Identity.UI;
 public class Overlay : MonoBehaviour
 {
     public static Overlay? Instance { get; private set; }
-    private static Rect Area { get; set; } = new(20f, 80f, 600f, 600f);
+    private static Rect Area { get; set; } = new(20f, 70f, 1000f, 500f);
     private GUIStyle? _style;
     
     private string GetText()
@@ -19,6 +20,7 @@ public class Overlay : MonoBehaviour
             string? list = Data.Data.ResultList;
             if (!string.IsNullOrEmpty(list)) t.AppendLine(list);
         }
+        if (Main.Ac?.Get() != null) t.AppendLine($"<color=#0FF>{Main.Ac.Get()}</color>");
         if (LogI.error != null) t.AppendLine($"<color=#F00>{LogI.error}</color>");
         
         return t.ToString().Trim();
