@@ -57,7 +57,7 @@ Innerslothが推奨していない行為のため、
 # 📥導入方法
 <details>
 <summary>🖥️PC版（Steam/Epic）</summary>
-既にMod環境がある方は3から読んでください。
+既にMod環境がある方は4から読んでください。
 
 1. 最新のリリースからdllファイルをダウンロードしてください<br>
 2. BepinExをAmongUsフォルダ内に配置してください<br>
